@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>개인정보처리방침 - EASTSEA 웹 도구 모음</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.7; max-width: 800px; margin: 0 auto; padding: 20px; color: #333; }
+    header { border-bottom: 2px solid #eee; padding-bottom: 12px; margin-bottom: 24px; }
+    h1 { margin-bottom: 4px; }
+    h2 { font-size: 1.15rem; color: #111; margin-top: 32px; }
+    .meta { color: #666; font-size: 0.9rem; margin: 0; }
+    .box { background: #f4f6f8; padding: 16px 20px; border-radius: 8px; }
+    code { background: #f1f1f1; padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+    footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; font-size: 0.85rem; color: #666; }
+    a { color: #2563eb; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>개인정보처리방침</h1>
+    <p class="meta">EASTSEA 웹 도구 모음 (https://eastsea-kr.github.io) · 시행일 2026년 12월 21일</p>
+  </header>
+
+  <main>
+    <div class="box">
+      <p><b>요약:</b> 이 사이트는 회원가입이 없고 운영자 서버도 없습니다. 작업 내용은 이용자 본인의 브라우저와, 이용자가 직접 연결한 경우 이용자 본인의 Google 드라이브에만 저장됩니다. 운영자는 이용자의 데이터를 받거나 볼 수 없습니다.</p>
+    </div>
+
+    <h2>1. 적용 범위</h2>
+    <p>이 방침은 EASTSEA 웹 도구 모음(이하 "사이트")과 사이트에서 제공하는 마작 분석기, 홀덤 학습판, 아이디어 보드 등 모든 도구(이하 "서비스")에 적용됩니다.</p>
+
+    <h2>2. 운영자가 수집하는 정보</h2>
+    <p>운영자는 이름, 이메일, 전화번호 등 개인정보를 수집하지 않으며, 이용자의 작업 내용을 운영자 서버로 전송하거나 저장하지 않습니다. 서비스는 정적 웹 페이지(GitHub Pages)로 제공되며 별도의 데이터베이스를 운영하지 않습니다.</p>
+
+    <h2>3. 이용자 브라우저에 저장되는 정보</h2>
+    <p>각 도구는 편의를 위해 설정과 작업 내용(예: 아이디어 보드의 보드 내용)을 이용자 브라우저의 로컬 저장소(localStorage)에 저장합니다. 이 정보는 이용자 기기에만 있으며 운영자에게 전송되지 않습니다. 브라우저의 사이트 데이터 삭제 기능으로 언제든 지울 수 있습니다.</p>
+
+    <h2>4. Google 드라이브 연동 (아이디어 보드)</h2>
+    <p>아이디어 보드는 이용자가 원할 때만 이용자 본인의 Google 계정으로 로그인하여 이용자의 Google 드라이브에 보드를 저장하는 기능을 제공합니다.</p>
+    <ul>
+      <li><b>요청하는 권한:</b> <code>https://www.googleapis.com/auth/drive.file</code> 한 가지입니다. 이 권한으로는 아이디어 보드가 직접 만든 파일에만 접근할 수 있으며, 이용자 드라이브의 다른 파일은 보거나 읽을 수 없습니다.</li>
+      <li><b>접근하는 데이터와 용도:</b> 이용자 드라이브에 "아이디어 보드" 폴더를 만들고, 그 안에 보드 파일(보드 이름.json)과 보드 순서를 기억하는 설정 파일을 만들고, 읽고, 수정하고, 휴지통으로 옮깁니다. 이는 이용자의 보드를 저장하고 다른 기기에서 불러오기 위한 목적에만 사용됩니다.</li>
+      <li><b>처리 위치:</b> 모든 처리는 이용자의 브라우저 안에서 Google API와 직접 이루어집니다. Google이 발급한 접근 토큰은 브라우저 메모리에만 잠시 보관되고(약 1시간 후 만료), 운영자 서버로 전송되거나 저장되지 않습니다.</li>
+      <li><b>공유·판매 금지:</b> Google 드라이브에서 얻은 데이터는 운영자를 포함한 어떤 제3자에게도 전송, 공유, 판매되지 않으며, 광고 목적이나 인공지능 모델 학습에 사용되지 않습니다.</li>
+      <li><b>연결 해제와 삭제:</b> 아이디어 보드의 "파일 → 드라이브 연결 끊기"로 권한을 해제할 수 있으며, Google 계정 설정의 "보안 → 서드 파티 앱 및 서비스"에서도 언제든 해제할 수 있습니다. 저장된 파일은 이용자의 드라이브에 남아 있으며, "아이디어 보드" 폴더를 삭제하면 모두 지워집니다.</li>
+    </ul>
+    <p>아이디어 보드가 Google API로부터 받은 정보를 사용하고 다른 앱으로 전송하는 행위는 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API 서비스 사용자 데이터 정책</a>(제한적 사용 요건 포함)을 준수합니다.</p>
+
+    <h2>5. 쿠키와 광고</h2>
+    <p>사이트 메인 페이지에는 Google AdSense 광고가 게재될 수 있으며, Google 및 광고 파트너는 쿠키를 사용해 이용자의 이전 방문 기록을 바탕으로 광고를 제공할 수 있습니다. 이용자는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 해제할 수 있습니다. 자세한 내용은 <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google의 광고 정책</a>을 참고하세요. 운영자는 이 쿠키를 통해 개인을 식별할 수 있는 정보를 받지 않습니다.</p>
+
+    <h2>6. 제3자 제공</h2>
+    <p>운영자는 이용자의 정보를 보유하지 않으므로 제3자에게 제공하지 않습니다. 사이트는 GitHub Pages에서 호스팅되며, GitHub는 서비스 운영을 위해 접속 기록(IP 주소 등)을 처리할 수 있습니다(<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub 개인정보 처리방침</a>).</p>
+
+    <h2>7. 방침의 변경</h2>
+    <p>이 방침이 바뀌면 이 페이지에 변경 내용과 시행일을 게시합니다.</p>
+
+    <h2>8. 문의</h2>
+    <p>개인정보와 관련한 문의는 <a href="https://docs.google.com/forms/d/e/1FAIpQLSdTzoqPiEjxGVJO906WvgI7X_ycBBbVMHytnN8HmXXnyXU58g/viewform?usp=header" target="_blank" rel="noopener">문의하기</a>로 보내 주세요.</p>
+
+    <h2>Summary in English</h2>
+    <p>EASTSEA Web Tools has no accounts and no server. Your work is stored only in your own browser and, if you connect it, in your own Google Drive. Idea Board requests only the <code>drive.file</code> scope, which lets it access only the files it creates (an "아이디어 보드" folder with board JSON files and a settings file) in order to save and load your boards. All requests go directly from your browser to Google; the access token is kept only in browser memory and is never sent to or stored by us. Data from Google Drive is never transferred, shared, or sold to anyone, and is not used for advertising or AI training. You can disconnect at any time from the app or from your Google Account's third-party access settings. Idea Board's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+  </main>
+
+  <footer>
+    <p><a href="./">← 웹 도구 모음으로</a> · <a href="terms.html">서비스 약관</a></p>
+  </footer>
+
+</body>
+</html>
