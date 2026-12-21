@@ -545,11 +545,12 @@ function guideSt(){
 	N('자동 저장\n(이 브라우저 · 계정)',{},e);
 	N('파일 메뉴\n.json 저장 · 열기 · 이미지',{},e);
 	N('탭으로 보드 여러 개\n+ 새 보드',{},e);
-	const f=N('제작자 추천 기능',{sh:'hex',tb:true},r);
-	N('메뉴-정렬-자동정렬-방사형\n메뉴-플로팅',{},f);
+	/* not a branch of the root: it sits in the empty space above the root, so a first-time visitor sees it in the opening view */
+	const f=N('제작자 추천 기능',{sh:'hex',tb:true});
+	const f2=N('메뉴-정렬-자동정렬-방사형\n메뉴-플로팅',{},f);
 	void b1;void b4;
 	N('이 보드는 마음껏 고치거나 지워도 됩니다.\n단축키 전체는 ? 키',{sh:'note',c:6,ti:true});
-	return{S:out(),showLv:false,layoutOnce:'tree'};
+	return{S:out(),showLv:false,layoutOnce:'tree',placeAfter:[[f.id,r.id,0,-660],[f2.id,r.id,0,-560]]};
 }
 function sampleSt(){
 	const{N,E,S:out}=builder();
@@ -575,8 +576,11 @@ function sampleSt(){
 /* a board marked layoutOnce is arranged the first time it is shown */
 function layoutFirst(){
 	const k=cur?.st?.layoutOnce;if(!k)return;
-	const keep=cur.upd;delete cur.st.layoutOnce;
-	selN.clear();selE.clear();order=[];arrange(k);hist=[];fut=[];
+	const keep=cur.upd,place=cur.st.placeAfter||[];delete cur.st.layoutOnce;delete cur.st.placeAfter;
+	selN.clear();selE.clear();order=[];arrange(k);
+	/* objects a sample wants at a fixed spot next to another one, after arranging */
+	place.forEach(([id,of,dx,dy])=>{const n=get(id),o=get(of);if(n&&o){n.x=Math.round(o.x+dx);n.y=Math.round(o.y+dy)}});if(place.length)changed();
+	hist=[];fut=[];
 	cur.upd=keep;persist();firstView();
 	ui();info();
 }
