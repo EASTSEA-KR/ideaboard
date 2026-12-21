@@ -71,6 +71,9 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 <button data-cmd="saveall" data-dl>모든 보드를 파일로 저장</button>
 <button data-cmd="png" data-dl>이미지로 저장 (PNG)</button>
 <button data-cmd="svg" data-dl>이미지로 저장 (SVG)</button>
+<hr class="gd" hidden>
+<button id="gdConn" class="gd" hidden>Google 드라이브에 연결</button>
+<button id="gdOpen" class="gd" hidden>드라이브에서 폴더 열기</button>
 <hr>
 <button data-cmd="outline">개요 보기·마크다운 내보내기…</button>
 <button id="bIO">JSON·텍스트로 가져오기·내보내기…</button>
@@ -233,6 +236,7 @@ footer{display:flex;gap:6px 16px;padding:5px 14px;flex:none;align-items:center;b
 footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 5px}
 #stat{color:var(--ink);min-height:20px}
 #saved{color:var(--mute);white-space:nowrap;margin-left:auto}
+#saved.act{color:var(--acc);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 #main{flex:1;display:flex;min-height:0;position:relative}
 #panel{width:276px;flex:none;border-left:1px solid var(--line);background:var(--card);overflow-y:auto;padding:4px 14px 18px}
 #panel[hidden]{display:none}
@@ -2071,7 +2075,7 @@ function removeBoard(id){
 	if(b===cur){if(editing)document.activeElement?.blur();const nb=boards[i+1]||boards[i-1];boards.splice(i,1);load(nb)}
 	else{boards.splice(i,1);renderTabs()}
 	deleted.push(id);persist();
-	if(synced){run(id,()=>bcol().doc(id).delete());queueUi()}
+	if(synced){clearTimeout(timers.get(id));run(id,()=>store.delBoard(id));queueUi()}
 	status(`'${b.name}' 보드를 닫았습니다`);
 }
 function renderTabs(){
@@ -2267,18 +2271,21 @@ on('#iPng',()=>saveImage('png'));on('#iSvg',()=>saveImage('svg'));
 let dbs=null,vid=null,synced=false;
 const uiRef=()=>dbs.doc('data/users/'+vid+'/ui'),bcol=()=>uiRef().collection('boards');
 const chain=new Map(),timers=new Map();
-function setSaved(m){$('#saved').textContent=m==='acct'?'계정에 저장됨':m==='wait'?'계정 저장소 연결 중…':m==='full'?'계정 저장 공간이 가득 찼습니다 (이 브라우저에는 저장됨)':'이 브라우저에 저장됨'}
-function run(k,fn){const p=(chain.get(k)||Promise.resolve()).then(fn).then(()=>setSaved('acct'),e=>setSaved(e?.code==='quota_exceeded'||e?.code==='invalid_argument'?'full':'local'));chain.set(k,p);return p}
+let store=null;/* where boards sync to: Claude's account space inside Claude, the user's Google Drive outside */
+const SAVED={acct:'계정에 저장됨',wait:'계정 저장소 연결 중…',full:'계정 저장 공간이 가득 찼습니다 (이 브라우저에는 저장됨)',local:'이 브라우저에 저장됨',
+	gd:'Google 드라이브에 저장됨',gwait:'Google 드라이브 연결 중…',gexp:'드라이브 연결이 끝났습니다 · 눌러서 다시 연결',gre:'이 브라우저에 저장됨 · 눌러서 드라이브 다시 연결',gerr:'드라이브에 저장하지 못했습니다 (이 브라우저에는 저장됨)'};
+function setSaved(m){if(m==='acct'&&store?.drive)m='gd';const el=$('#saved');el.textContent=SAVED[m]||SAVED.local;el.classList.toggle('act',m==='gexp'||m==='gre');el.dataset.m=m}
+function run(k,fn){const p=(chain.get(k)||Promise.resolve()).then(fn).then(()=>{if(synced)setSaved('acct')},e=>{if(e?.code==='expired'){synced=false;setSaved('gexp')}else setSaved(e?.code==='quota_exceeded'||e?.code==='invalid_argument'?'full':store?.drive?'gerr':'local')});chain.set(k,p);return p}
 function queue(id){
 	if(!synced)return;
 	clearTimeout(timers.get(id));
-	timers.set(id,setTimeout(()=>{const b=boards.find(x=>x.id===id);if(b)run(id,()=>bcol().doc(id).set({name:b.name,upd:b.upd,st:JSON.stringify(stOf(b))}))},900));
+	timers.set(id,setTimeout(()=>{const b=boards.find(x=>x.id===id);if(b)run(id,()=>store.saveBoard(b))},900));
 	queueUi();
 }
 function queueUi(){
 	if(!synced)return;
 	clearTimeout(timers.get('#ui'));
-	timers.set('#ui',setTimeout(()=>run('#ui',()=>uiRef().set({order:boards.map(b=>b.id),active:cur.id,deleted:deleted.slice(-100),upd:Date.now()})),1200));
+	timers.set('#ui',setTimeout(()=>run('#ui',()=>store.saveUi({order:boards.map(b=>b.id),active:cur.id,deleted:deleted.slice(-100),upd:Date.now()})),1200));
 }
 async function syncDb(){
 	setSaved('local');
@@ -2287,7 +2294,7 @@ async function syncDb(){
 	if(!u||!d)return;
 	try{vid=await u.id()}catch(e){}
 	if(!vid)return;
-	dbs=d;setSaved('wait');
+	dbs=d;store={saveBoard:b=>bcol().doc(b.id).set({name:b.name,upd:b.upd,st:JSON.stringify(stOf(b))}),saveUi:u=>uiRef().set(u),delBoard:id=>bcol().doc(id).delete()};setSaved('wait');
 	let done=false,un=null;
 	const t=setTimeout(()=>{if(!done){done=true;un&&un();setSaved('local')}},10000);
 	try{
@@ -2320,8 +2327,95 @@ function merge(remote,ui){
 	if(!keep||swapped)load(keep||boards.find(b=>b.id===ui?.active)||boards[0]);else renderTabs();
 	persist();
 	boards.forEach(b=>{const r=R.get(b.id);if(b.upd>0&&(!r||b.upd>r.upd))queue(b.id)});
-	ldel.forEach(id=>{if(R.has(id))run(id,()=>bcol().doc(id).delete())});
+	ldel.forEach(id=>{if(R.has(id))run(id,()=>store.delBoard(id))});
 	queueUi();setSaved('acct');
+}
+
+/* ---------- Google Drive (outside Claude): each board is a JSON file in the user's own Drive, in an "아이디어 보드" folder ----------
+   scope drive.file: the app sees only files it created itself, nothing else in the user's Drive */
+const GCID='1035697602753-qlm9ccfm2n2fkkojoq7h03hd4j8abvhq.apps.googleusercontent.com',GSCOPE='https://www.googleapis.com/auth/drive.file',GKEY='ideaboard.drive';
+const useDrive=!window.claude&&location.protocol!=='file:';
+let gtc=null,gtok=null,gexp=0,gfolder=null,gui=null,gbusy=false;const gfid=new Map();
+function gisLoad(){
+	if(window.google?.accounts?.oauth2)return Promise.resolve();
+	return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=res;sc.onerror=rej;document.head.append(sc)});
+}
+async function gapi(path,o={}){
+	if(!gtok||Date.now()>gexp)throw{code:'expired'};
+	const r=await fetch('https://www.googleapis.com/'+path,{...o,headers:{Authorization:'Bearer '+gtok,...(o.headers||{})}});
+	if(r.status===401){gtok=null;throw{code:'expired'}}
+	if(!r.ok)throw{code:r.status===403&&/storageQuota/.test(await r.text().catch(()=>''))?'quota_exceeded':'drive'};
+	return r.status===204?null:(r.headers.get('content-type')||'').includes('json')?r.json():r.text();
+}
+const gq=q=>gapi('drive/v3/files?pageSize=1000&spaces=drive&fields=files(id,name,appProperties)&q='+encodeURIComponent(q)).then(r=>r.files||[]);
+function gput(id,meta,body){
+	const bd='ib'+Math.random().toString(36).slice(2);
+	return gapi(`upload/drive/v3/files${id?'/'+id:''}?uploadType=multipart&fields=id`,{method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},
+		body:`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${body}\r\n--${bd}--`});
+}
+const driveStore={drive:true,
+	async saveBoard(b){
+		const id=gfid.get(b.id),meta={name:fname(b.name),appProperties:{ideaboard:'board',bid:b.id,upd:String(b.upd)}};
+		if(!id)Object.assign(meta,{parents:[gfolder],mimeType:'application/json'});
+		/* the same format as "이 보드를 파일로 저장", so a file taken from Drive opens with 파일 열기 */
+		const r=await gput(id,meta,JSON.stringify({app:'ideaboard',v:2,name:b.name,...stOf(b)}));gfid.set(b.id,r.id);
+	},
+	async saveUi(u){const meta={name:'아이디어 보드 설정.json',appProperties:{ideaboard:'ui'}};if(!gui)Object.assign(meta,{parents:[gfolder],mimeType:'application/json'});const r=await gput(gui,meta,JSON.stringify(u));gui=r.id},
+	async delBoard(id){const f=gfid.get(id);if(!f)return;await gapi('drive/v3/files/'+f,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});gfid.delete(id)}/* to the Drive trash, so it can be restored */
+};
+async function driveLoad(){
+	const fd=await gq("mimeType='application/vnd.google-apps.folder' and trashed=false and appProperties has { key='ideaboard' and value='root' }");
+	gfolder=fd[0]?.id||(await gapi('drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'아이디어 보드',mimeType:'application/vnd.google-apps.folder',appProperties:{ideaboard:'root'}})})).id;
+	const fs=await gq(`'${gfolder}' in parents and trashed=false`);
+	gfid.clear();gui=null;let ui=null;const remote=[];
+	for(const f of fs){
+		const a=f.appProperties||{};
+		if(a.ideaboard==='ui'){if(!gui){gui=f.id;try{ui=await gapi('drive/v3/files/'+f.id+'?alt=media');if(typeof ui==='string')ui=JSON.parse(ui)}catch(e){ui=null}}continue}
+		if(a.ideaboard!=='board'||!a.bid||gfid.has(a.bid))continue;
+		gfid.set(a.bid,f.id);
+		const upd=+a.upd||0,l=boards.find(b=>b.id===a.bid);
+		if(l&&l.upd>=upd){remote.push({id:a.bid,name:l.name,upd,st:JSON.stringify(stOf(l))});continue}/* ours is newer: no need to download */
+		try{let j=await gapi('drive/v3/files/'+f.id+'?alt=media');if(typeof j==='string')j=JSON.parse(j);const{app,v,name,...st}=j||{};remote.push({id:a.bid,name:name||f.name.replace(/\.json$/,''),upd,st:JSON.stringify(st)})}catch(e){}
+	}
+	return{remote,ui};
+}
+function driveConnect(){
+	if(!useDrive||gbusy)return;
+	if(!gtc){status('Google 로그인 준비 중입니다. 잠시 후 다시 눌러 주세요');gisLoad().then(gisInit).catch(()=>status('Google 로그인 화면을 불러오지 못했습니다'));return}
+	gbusy=true;setSaved('gwait');
+	gtc.callback=async r=>{
+		if(r.error||!r.access_token){gbusy=false;setSaved(localStorage.getItem(GKEY)?'gre':'local');status('드라이브에 연결하지 못했습니다');return}
+		if(!google.accounts.oauth2.hasGrantedAllScopes(r,GSCOPE)){gbusy=false;setSaved('local');status('드라이브 파일 권한을 허용해야 저장할 수 있습니다');return}
+		gtok=r.access_token;gexp=Date.now()+(+r.expires_in||3600)*1000-60000;
+		try{
+			const{remote,ui}=await driveLoad();store=driveStore;
+			try{localStorage.setItem(GKEY,'1')}catch(e){}
+			merge(remote,ui);status('Google 드라이브에 연결했습니다');
+		}catch(e){setSaved(e?.code==='expired'?'gexp':'gerr');status('드라이브에서 보드를 불러오지 못했습니다')}
+		gbusy=false;driveMenu();
+	};
+	gtc.error_callback=()=>{gbusy=false;setSaved(localStorage.getItem(GKEY)?'gre':'local');status('드라이브 연결을 취소했습니다')};
+	/* called straight from the click, so the browser lets the Google window open */
+	gtc.requestAccessToken({prompt:localStorage.getItem(GKEY)?'':'consent'});
+}
+function driveOff(){
+	if(gtok)try{google.accounts.oauth2.revoke(gtok,()=>{})}catch(e){}
+	gtok=null;gexp=0;store=null;synced=false;gfolder=null;gui=null;gfid.clear();
+	try{localStorage.removeItem(GKEY)}catch(e){}
+	setSaved('local');driveMenu();status('드라이브 연결을 끊었습니다. 보드는 이 브라우저와 드라이브에 그대로 남아 있습니다');
+}
+function gisInit(){gtc=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,callback:()=>{}})}
+function driveMenu(){
+	const on=!!(store?.drive&&synced);
+	$('#gdConn').textContent=on?'드라이브 연결 끊기':'Google 드라이브에 연결';
+	$('#gdOpen').hidden=!on;
+}
+if(useDrive){
+	$$('.gd').forEach(x=>{if(x.id!=='gdOpen')x.hidden=false});
+	on('#gdConn',()=>{closeMenus();store?.drive&&synced?driveOff():driveConnect()});
+	on('#gdOpen',()=>{closeMenus();if(gfolder)window.open('https://drive.google.com/drive/folders/'+gfolder,'_blank','noopener')});
+	$('#saved').addEventListener('click',()=>{const m=$('#saved').dataset.m;if(m==='gexp'||m==='gre')driveConnect()});
+	gisLoad().then(gisInit).catch(()=>{});
 }
 
 /* ---------- boot ---------- */
@@ -2341,6 +2435,7 @@ function start(d){
 	addEventListener('resize',applyView);
 	if(cur.upd===0)status('처음 오셨네요. 시작하기 보드를 둘러보고, 예시 탭이나 + 새 보드로 시작해 보세요');
 	persist();syncDb();
+	if(useDrive&&localStorage.getItem(GKEY))setSaved('gre');
 }
 window.claude?.hot?.snapshot?.(()=>({boards:boards.map(b=>({id:b.id,name:b.name,upd:b.upd,st:stOf(b)})),active:cur?.id,deleted}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
