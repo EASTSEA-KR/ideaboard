@@ -107,7 +107,7 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 <button data-cmd="redo">다시 실행<kbd>Ctrl+Y</kbd></button>
 <hr>
 <button data-cmd="all">모두 선택<kbd>Ctrl+A</kbd></button>
-<button data-cmd="link">선택한 객체 연결<kbd>Space</kbd></button>
+<button data-cmd="link">선택한 객체 연결·끊기<kbd>Space</kbd></button>
 <button data-cmd="group">그룹 묶기<kbd>Ctrl+G</kbd></button>
 <button data-cmd="ungroup">그룹 풀기<kbd>Ctrl+Shift+G</kbd></button>
 <button data-cmd="fold">가지 접기·펼치기<kbd>Ctrl+/</kbd></button>
@@ -341,7 +341,14 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <div class="g3"><button data-al="left">좌측</button><button data-al="vc" title="세로 중심선에 맞추기">세로중앙</button><button data-al="right">우측</button></div>
 <div class="g3"><button data-al="top">상단</button><button data-al="hc" title="가로 중심선에 맞추기">가로중앙</button><button data-al="bottom">하단</button></div>
 <div class="g2"><button data-al="dx">가로 간격 같게</button><button data-al="dy">세로 간격 같게</button></div>
-<div class="g2 acts"><button id="bLink" title="선택한 객체 연결 (Space)">연결</button><button id="bDel" class="dang" title="삭제 (Delete)">삭제</button></div>
+<div id="pIn" hidden>
+<h3>이어진 선<small>부모 객체와의 선</small></h3>
+<div class="g3"><button data-ist="solid" title="실선">실선</button><button data-ist="dashed" title="파선">파선</button><button data-ist="dotted" title="점선">점선</button></div>
+<div class="g4"><button data-iar="none" title="화살표 없음">없음</button><button data-iar="end" title="끝에 화살표" aria-label="끝에 화살표">→</button><button data-iar="start" title="시작에 화살표" aria-label="시작에 화살표">←</button><button data-iar="both" title="양쪽 화살표" aria-label="양쪽 화살표">↔</button></div>
+<div class="g3"><button data-irt="auto" title="보드 설정(곡선/직선)을 따름">보드 기본</button><button data-irt="curve">곡선</button><button data-irt="straight">직선</button></div>
+<p class="note">고른 종류·화살표는 다음에 만드는 선에도 그대로 쓰입니다.</p>
+</div>
+<div class="g2 acts"><button id="bLink" title="선택한 객체 연결·끊기 (Space)">연결</button><button id="bDel" class="dang" title="삭제 (Delete)">삭제</button></div>
 </section>
 <section id="pEdge" hidden>
 <h2 id="pEdgeT">선</h2>
@@ -482,7 +489,7 @@ body.presenting .nd.pc{box-shadow:0 0 0 4px var(--acc),0 10px 30px rgb(0 0 0/.2)
 <tr><th>방향키</th><td>객체 사이 이동</td></tr>
 <tr><th>Ctrl+방향키</th><td>옮기기 10px (Ctrl+Shift: 1px)</td></tr>
 <tr><th>Shift+클릭 · 빈 곳 끌기</th><td>여러 개 선택</td></tr>
-<tr><th>2개 선택 + Space</th><td>선으로 연결</td></tr>
+<tr><th>2개 선택 + Space</th><td>선으로 연결 (이미 연결돼 있으면 선 없애기)</td></tr>
 <tr><th>선 더블클릭</th><td>관계 이름</td></tr>
 <tr><th>8방향 점 끌기</th><td>크기 조절 (Shift: 1px, 더블클릭: 내용에 맞추기)</td></tr>
 <tr><th>+ / −</th><td>계층 올리기·내리기</td></tr>
@@ -868,6 +875,7 @@ function ui(){
 	$('#pObj').hidden=!nN;$('#pEdge').hidden=!(nE&&!nN);$('#pBoard').hidden=!!(nN||nE);
 	$('#pObjT').textContent=nN===1?'객체':`객체 ${nN}개`;$('#pEdgeT').textContent=nE===1?'선':`선 ${nE}개`;
 	$('#elWrap').hidden=nE!==1;
+	{const ie=inEdge();$('#pIn').hidden=!ie;if(ie){$$('[data-ist]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ist===(ie.style||'solid')));$$('[data-iar]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.iar===(ie.arrow||'none')));$$('[data-irt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.irt===(ie.rt||'auto')))}}
 	{const es=S.edges.filter(e=>selE.has(e.id)),v=es.length&&es.every(e=>(e.rt||'auto')===(es[0].rt||'auto'))?es[0].rt||'auto':null;
 	$$('[data-ert]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ert===v));}
 	if(nE===1&&document.activeElement!==$('#elIn')){const e1=S.edges.find(e=>selE.has(e.id));$('#elIn').value=e1?.label||''}
@@ -1038,6 +1046,20 @@ function del(){
 	S.edges=S.edges.filter(e=>!selE.has(e.id)&&!selN.has(e.a)&&!selN.has(e.b));
 	selN.clear();selE.clear();order=[];changed();
 }
+/* 객체 하나만 골랐을 때, 그 객체를 만든 부모와 이어진 선 */
+function inEdge(){
+	if(selN.size!==1||selE.size)return null;
+	const n=get([...selN][0]);if(!n)return null;
+	if(n.from){const e=S.edges.find(e=>e.a===n.from&&e.b===n.id||e.b===n.from&&e.a===n.id);if(e)return e}
+	/* 부모가 따로 없어도 선이 하나뿐이면 그 선 */
+	const es=S.edges.filter(e=>e.a===n.id||e.b===n.id);return es.length===1?es[0]:null;
+}
+/* 고른 객체들이 차례대로 모두 이어져 있는지 */
+function linked2(){
+	const ids=order.filter(i=>selN.has(i));if(ids.length<2)return false;
+	for(let i=0;i<ids.length-1;i++){const a=ids[i],b=ids[i+1];if(!S.edges.some(e=>e.a===a&&e.b===b||e.a===b&&e.b===a))return false}
+	return true;
+}
 function connect(){
 	const ids=order.filter(i=>selN.has(i));if(ids.length<2)return;
 	const pairs=[];
@@ -1045,7 +1067,15 @@ function connect(){
 		const a=ids[i],b=ids[i+1];
 		if(!S.edges.some(e=>e.a===a&&e.b===b||e.a===b&&e.b===a))pairs.push([a,b]);
 	}
-	if(!pairs.length){status('이미 연결되어 있습니다');return}
+	if(!pairs.length){
+		/* 고른 객체들이 이미 차례대로 이어져 있으면 Space는 그 선을 없애요 */
+		const rm=new Set();
+		for(let i=0;i<ids.length-1;i++){const a=ids[i],b=ids[i+1];S.edges.forEach(e=>{if(e.a===a&&e.b===b||e.a===b&&e.b===a)rm.add(e.id)})}
+		if(!rm.size)return;
+		commit();S.edges=S.edges.filter(e=>!rm.has(e.id));
+		S.nodes.forEach(n=>{if(n.from&&rm.size&&ids.includes(n.id)&&ids.includes(n.from)&&!S.edges.some(e=>e.a===n.from&&e.b===n.id||e.b===n.from&&e.a===n.id))delete n.from});
+		changed();status(`선 ${rm.size}개를 없앴습니다 (다시 Space를 누르면 연결)`);return;
+	}
 	commit();pairs.forEach(([a,b])=>S.edges.push({id:nid('e'),a,b,style:def.style,arrow:def.arrow}));
 	changed();status(`선 ${pairs.length}개를 연결했습니다`);
 }
@@ -1752,6 +1782,10 @@ on('#bUndo',undo);on('#bRedo',redo);on('#bLink',connect);on('#bDel',del);
 on('#bUp',()=>level(1));on('#bDn',()=>level(-1));
 $('#cLv').addEventListener('change',e=>{showLv=e.target.checked;changed()});
 $$('[data-style]').forEach(b=>b.addEventListener('click',()=>setEdge('style',b.dataset.style)));
+/* 객체 하나를 고르면, 부모 객체와 이어진 선의 모양을 객체 패널에서 바로 바꿔요 */
+$$('[data-ist]').forEach(b=>b.addEventListener('click',()=>{const e=inEdge();if(!e)return;commit();e.style=b.dataset.ist;def.style=b.dataset.ist;changed()}));
+$$('[data-iar]').forEach(b=>b.addEventListener('click',()=>{const e=inEdge();if(!e)return;commit();e.arrow=b.dataset.iar;def.arrow=b.dataset.iar;changed()}));
+$$('[data-irt]').forEach(b=>b.addEventListener('click',()=>{const e=inEdge();if(!e)return;commit();if(b.dataset.irt==='auto')delete e.rt;else e.rt=b.dataset.irt;changed()}));
 $$('[data-arrow]').forEach(b=>b.addEventListener('click',()=>setEdge('arrow',b.dataset.arrow)));
 $$('.mb').forEach(b=>b.addEventListener('click',()=>openMenu(b)));
 $$('.menu.list').forEach(m=>m.addEventListener('click',e=>{if(e.target.closest('button'))closeMenus()}));
@@ -2033,7 +2067,7 @@ function openCtx(cx,cy,t){
 		E.push({h:sel.length>1?`객체 ${sel.length}개`:one.fr?'영역':'객체'});
 		if(one)it('내용 고치기',()=>edit(one.id),'Enter');
 		if(one&&!one.fr)it('이어서 새 객체',()=>spawn(one),'Ctrl+Enter');
-		if(sel.length>1)it('선택한 객체 연결',()=>connect(),'Space');
+		if(sel.length>1)it(linked2()?'선택한 객체 연결 끊기':'선택한 객체 연결',()=>connect(),'Space');
 		hr();
 		it('잘라내기',()=>ctxCopy(true),'Ctrl+X');it('복사',()=>ctxCopy(false),'Ctrl+C');it('붙여넣기',()=>ctxPaste(),'Ctrl+V');it('복제',()=>{const d=clipData();if(d){clipK=0;pasteClip(d)}},'');
 		if(nf.length){hr();E.push({sw:1})}
