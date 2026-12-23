@@ -279,8 +279,9 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 #panel .rng input{width:100%;accent-color:var(--acc);margin:0}
 #panel .rng output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
 #panel h3 .lnk{border:0;background:none;padding:0;color:var(--acc);font-size:12px;cursor:pointer;min-height:0}
-#panel .sws{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;justify-items:center;margin-top:2px}
-#panel .sw{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important}
+#panel .sws{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;justify-items:center;margin-top:2px}
+#panel .cap{font-size:12px;color:var(--mute);margin:8px 0 4px}
+#panel .sw{width:22px!important;min-width:22px!important;height:22px!important;min-height:22px!important}
 #panel textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:15px/1.5 var(--f);background:var(--bg);color:var(--ink);resize:vertical}
 #panel input[type=text]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:16px var(--f);background:var(--bg);color:var(--ink)}
 #panel button[aria-pressed=true] svg{stroke:var(--bg)}
@@ -347,10 +348,15 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <div class="g2"><button data-al="dx">가로 간격 같게</button><button data-al="dy">세로 간격 같게</button></div>
 <div id="pIn" hidden>
 <h3>이어진 선<small>부모 객체와의 선</small></h3>
+<div class="cap">선 색</div>
+<div class="sws"><button class="sw none" data-ilc="auto" title="자동: 이어진 객체의 색을 따라갑니다" aria-label="자동 (객체 색)"></button><button class="sw" data-ilc="0" style="background:#e8590c" title="주황" aria-label="주황"></button><button class="sw" data-ilc="1" style="background:#1c7ed6" title="파랑" aria-label="파랑"></button><button class="sw" data-ilc="2" style="background:#2f9e44" title="초록" aria-label="초록"></button><button class="sw" data-ilc="3" style="background:#ae3ec9" title="보라" aria-label="보라"></button><button class="sw" data-ilc="4" style="background:#d6336c" title="분홍" aria-label="분홍"></button><button class="sw" data-ilc="5" style="background:#0c8599" title="청록" aria-label="청록"></button><button class="sw" data-ilc="6" style="background:#f08c00" title="노랑" aria-label="노랑"></button><button class="sw" data-ilc="7" style="background:#5f3dc4" title="남색" aria-label="남색"></button><button class="sw" data-ilc="-1" style="background:var(--edge)" title="회색" aria-label="회색"></button></div>
+<div class="cap">선 종류</div>
 <div class="g3"><button data-ist="solid" title="실선">실선</button><button data-ist="dashed" title="파선">파선</button><button data-ist="dotted" title="점선">점선</button></div>
+<div class="cap">화살표</div>
 <div class="g4"><button data-iar="none" title="화살표 없음">없음</button><button data-iar="end" title="끝에 화살표" aria-label="끝에 화살표">→</button><button data-iar="start" title="시작에 화살표" aria-label="시작에 화살표">←</button><button data-iar="both" title="양쪽 화살표" aria-label="양쪽 화살표">↔</button></div>
-<div class="g3"><button data-irt="auto" title="보드 설정(곡선/직선)을 따름">보드 기본</button><button data-irt="curve">곡선</button><button data-irt="straight">직선</button></div>
-<p class="note">고른 종류·화살표는 다음에 만드는 선에도 그대로 쓰입니다.</p>
+<div class="cap">선 모양</div>
+<div class="g3"><button data-irt="auto" title="보드 설정(곡선/직선)을 따름">보드 기본</button><button data-irt="curve" title="부드러운 곡선">곡선</button><button data-irt="straight" title="직선">직선</button></div>
+<p class="note">고른 색·종류·화살표는 다음에 만드는 선에도 그대로 쓰입니다.</p>
 </div>
 <div class="g2 acts"><button id="bLink" title="선택한 객체 연결·끊기 (Space)">연결</button><button id="bDel" class="dang" title="삭제 (Delete)">삭제</button></div>
 </section>
@@ -358,12 +364,14 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <h2 id="pEdgeT">선</h2>
 <div id="elWrap"><h3>관계 이름<small>선 더블클릭으로도</small></h3>
 <input id="elIn" type="text" maxlength="120" placeholder="예: 원인, 포함" autocomplete="off"></div>
+<h3>선 색</h3>
+<div class="sws"><button class="sw none" data-elc="auto" title="자동: 이어진 객체의 색을 따라갑니다" aria-label="자동 (객체 색)"></button><button class="sw" data-elc="0" style="background:#e8590c" title="주황" aria-label="주황"></button><button class="sw" data-elc="1" style="background:#1c7ed6" title="파랑" aria-label="파랑"></button><button class="sw" data-elc="2" style="background:#2f9e44" title="초록" aria-label="초록"></button><button class="sw" data-elc="3" style="background:#ae3ec9" title="보라" aria-label="보라"></button><button class="sw" data-elc="4" style="background:#d6336c" title="분홍" aria-label="분홍"></button><button class="sw" data-elc="5" style="background:#0c8599" title="청록" aria-label="청록"></button><button class="sw" data-elc="6" style="background:#f08c00" title="노랑" aria-label="노랑"></button><button class="sw" data-elc="7" style="background:#5f3dc4" title="남색" aria-label="남색"></button><button class="sw" data-elc="-1" style="background:var(--edge)" title="회색" aria-label="회색"></button></div>
 <h3>선 종류</h3>
 <div class="g3"><button data-style="solid" title="실선">실선</button><button data-style="dashed" title="파선">파선</button><button data-style="dotted" title="점선">점선</button></div>
-<h3>선 모양<small>이 선만</small></h3>
-<div class="g3"><button data-ert="auto" title="보드 설정(곡선/직선)을 따름">보드 기본</button><button data-ert="curve">곡선</button><button data-ert="straight">직선</button></div>
 <h3>화살표</h3>
 <div class="g4"><button data-arrow="none" title="화살표 없음">없음</button><button data-arrow="end" title="끝에 화살표" aria-label="끝에 화살표">→</button><button data-arrow="start" title="시작에 화살표" aria-label="시작에 화살표">←</button><button data-arrow="both" title="양쪽 화살표" aria-label="양쪽 화살표">↔</button></div>
+<h3>선 모양<small>이 선만</small></h3>
+<div class="g3"><button data-ert="auto" title="보드 설정(곡선/직선)을 따름">보드 기본</button><button data-ert="curve" title="부드러운 곡선">곡선</button><button data-ert="straight" title="직선">직선</button></div>
 <h3>연결 위치</h3>
 <p class="note">선을 하나 고르면 양끝 객체에 나타나는 점을 눌러 바꿉니다.</p>
 <button id="bAnc" class="wide" title="연결 위치 고정을 풀고 자동으로 정하기">연결점 자동</button>
@@ -374,9 +382,13 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <h3>보드 이름</h3>
 <input id="bnIn" type="text" maxlength="60" autocomplete="off" aria-label="보드 이름">
 <h3>새로 그리는 선</h3>
+<div class="cap">선 색</div>
+<div class="sws"><button class="sw none" data-elc="auto" title="자동: 이어진 객체의 색을 따라갑니다" aria-label="자동 (객체 색)"></button><button class="sw" data-elc="0" style="background:#e8590c" title="주황" aria-label="주황"></button><button class="sw" data-elc="1" style="background:#1c7ed6" title="파랑" aria-label="파랑"></button><button class="sw" data-elc="2" style="background:#2f9e44" title="초록" aria-label="초록"></button><button class="sw" data-elc="3" style="background:#ae3ec9" title="보라" aria-label="보라"></button><button class="sw" data-elc="4" style="background:#d6336c" title="분홍" aria-label="분홍"></button><button class="sw" data-elc="5" style="background:#0c8599" title="청록" aria-label="청록"></button><button class="sw" data-elc="6" style="background:#f08c00" title="노랑" aria-label="노랑"></button><button class="sw" data-elc="7" style="background:#5f3dc4" title="남색" aria-label="남색"></button><button class="sw" data-elc="-1" style="background:var(--edge)" title="회색" aria-label="회색"></button></div>
+<div class="cap">선 종류</div>
 <div class="g3"><button data-style="solid" title="실선">실선</button><button data-style="dashed" title="파선">파선</button><button data-style="dotted" title="점선">점선</button></div>
+<div class="cap">화살표</div>
 <div class="g4"><button data-arrow="none" title="화살표 없음">없음</button><button data-arrow="end" title="끝에 화살표" aria-label="끝에 화살표">→</button><button data-arrow="start" title="시작에 화살표" aria-label="시작에 화살표">←</button><button data-arrow="both" title="양쪽 화살표" aria-label="양쪽 화살표">↔</button></div>
-<h3>선 모양</h3>
+<h3>선 모양<small>보드 전체</small></h3>
 <div class="g2"><button data-route="curve" title="부드러운 곡선 (겹침이 적음)">곡선</button><button data-route="straight" title="직선">직선</button></div>
 <h3>Ctrl+Enter로 만들 때 놓는 방향</h3>
 <div class="g2"><button data-lay="tree" title="오른쪽으로 뻗는 트리 모양">트리</button><button data-lay="radial" title="사방으로 퍼지는 방사형">방사형</button></div>
@@ -537,6 +549,8 @@ const stage=$('#stage'),world=$('#world'),svg=$('#edges'),layer=$('#nodes'),band
 const KEY='ideaboard.v1';
 const PAL=['#e8590c','#1c7ed6','#2f9e44','#ae3ec9','#d6336c','#0c8599','#f08c00','#5f3dc4'];
 const PALN=['주황','파랑','초록','보라','분홍','청록','노랑','남색'];
+/* line colour: its own colour if one was picked (-1 = plain grey), otherwise the colour of the objects it joins */
+const eCol=(e,nb,na)=>Number.isInteger(e.lc)&&e.lc>=-1&&e.lc<8?e.lc:hasC(nb)?nb.c:hasC(na)?na.c:-1;
 const DEFS='<defs>'+['n','s',...PAL.map((_,i)=>'c'+i)].map(m=>`<marker id="ar${m}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk${m==='s'?' on':''}" d="M0 0L10 5L0 10z"${m[0]==='c'?` style="fill:${PAL[+m.slice(1)]}"`:''}/></marker>`).join('')+'</defs>';
 const SHK=new Set(['rect','pill','ellipse','diamond','hex','note','text']),BSK=new Set(['bold','dashed','dotted','double','none']),POLY=new Set(['diamond','hex']);
 const FS={s:[13,18],l:[18,25],xl:[22,30]};
@@ -861,12 +875,12 @@ function drawEdges(fast){
 	info.forEach(it=>{
 		const{e}=it,m=bez(it.P,it.c1,it.c2,it.Q,.5);lastMid.set(e.id,m);
 		if(!e.label)return;
-		const nb=NM.get(e.b),na=NM.get(e.a),ci=hasC(nb)?nb.c:hasC(na)?na.c:-1;
+		const nb=NM.get(e.b),na=NM.get(e.a),ci=eCol(e,nb,na);
 		lb+=`<div class="elab${selE.has(e.id)?' on':''}" data-e="${e.id}" style="left:${m[0].toFixed(1)}px;top:${m[1].toFixed(1)}px${ci>=0?';--lc:'+PAL[ci]:''}" title="더블클릭해 고치기">${esc(e.label)}</div>`;
 	});
 	if(!labEdit)$('#labs').innerHTML=lb;
 	svg.innerHTML=DEFS+info.map(it=>{
-		const{e}=it,on=selE.has(e.id),nb=NM.get(e.b),na=NM.get(e.a),ci=hasC(nb)?nb.c:hasC(na)?na.c:-1,m=on?'s':ci>=0?'c'+ci:'n',d=`M${F(it.P)}C${F(it.c1)} ${F(it.c2)} ${F(it.Q)}`;
+		const{e}=it,on=selE.has(e.id),nb=NM.get(e.b),na=NM.get(e.a),ci=eCol(e,nb,na),m=on?'s':ci>=0?'c'+ci:'n',d=`M${F(it.P)}C${F(it.c1)} ${F(it.c2)} ${F(it.Q)}`;
 		const me=e.arrow==='end'||e.arrow==='both'?` marker-end="url(#ar${m})"`:'';
 		const ms=e.arrow==='start'||e.arrow==='both'?` marker-start="url(#ar${m})"`:'';
 		return`<path class="ln ${e.style}${on?' on':''}" d="${d}"${me}${ms}${!on&&ci>=0?` style="stroke:${PAL[ci]}"`:''}/><path class="hit" data-e="${e.id}" d="${d}"/>`;
@@ -883,6 +897,7 @@ function ui(){
 	const same=k=>tg.length&&tg.every(e=>e[k]===tg[0][k])?tg[0][k]:null;
 	$$('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===same('style')));
 	$$('[data-arrow]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.arrow===same('arrow')));
+	{const lk=e=>Number.isInteger(e.lc)?String(e.lc):'auto',lv=tg.length&&tg.every(e=>lk(e)===lk(tg[0]))?lk(tg[0]):null;$$('[data-elc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.elc===lv))}
 	$('#cLv').checked=showLv;
 	$$('[data-lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lay===lay));
 	[['flGap','gap'],['flTen','ten'],['flHold','hold']].forEach(([i,k])=>{const el=$('#'+i);if(document.activeElement!==el)el.value=fl[k];el.nextElementSibling.textContent=+(+fl[k]).toFixed(2)+'×'});
@@ -891,9 +906,10 @@ function ui(){
 	$('#pObj').hidden=!nN;$('#pEdge').hidden=!(nE&&!nN);$('#pBoard').hidden=!!(nN||nE);
 	$('#pObjT').textContent=nN===1?'객체':`객체 ${nN}개`;$('#pEdgeT').textContent=nE===1?'선':`선 ${nE}개`;
 	$('#elWrap').hidden=nE!==1;
-	{const ie=inEdge();$('#pIn').hidden=!ie;if(ie){$$('[data-ist]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ist===(ie.style||'solid')));$$('[data-iar]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.iar===(ie.arrow||'none')));$$('[data-irt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.irt===(ie.rt||'auto')))}}
+	{const ie=inEdge();$('#pIn').hidden=!ie;if(ie){$$('[data-ist]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ist===(ie.style||'solid')));$$('[data-iar]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.iar===(ie.arrow||'none')));$$('[data-irt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.irt===(ie.rt||'auto')));$$('[data-ilc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ilc===(Number.isInteger(ie.lc)?String(ie.lc):'auto')))}}
 	{const es=S.edges.filter(e=>selE.has(e.id)),v=es.length&&es.every(e=>(e.rt||'auto')===(es[0].rt||'auto'))?es[0].rt||'auto':null;
-	$$('[data-ert]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ert===v));}
+	$$('[data-ert]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ert===v));
+}
 	if(nE===1&&document.activeElement!==$('#elIn')){const e1=S.edges.find(e=>selE.has(e.id));$('#elIn').value=e1?.label||''}
 	if(cur&&document.activeElement!==$('#bnIn'))$('#bnIn').value=cur.name;
 	const pr=(sel,v)=>$$(sel).forEach(b=>b.setAttribute('aria-pressed',!dis&&b.dataset[sel.slice(6,-1)]===v));
@@ -945,7 +961,7 @@ function newNode(x,y,from){
 	const n={id:nid('n'),text:'',x:sn(x),y:sn(y),lv:0};
 	if(from){n.from=from.id;if(hasC(from))n.c=from.c;['sh','bs','shd','tc'].forEach(f=>{if(from[f]!==undefined)n[f]=from[f]})}
 	S.nodes.push(n);
-	if(from)S.edges.push({id:nid('e'),a:from.id,b:n.id,style:def.style,arrow:def.arrow});
+	if(from)S.edges.push({id:nid('e'),a:from.id,b:n.id,style:def.style,arrow:def.arrow,...(Number.isInteger(def.lc)?{lc:def.lc}:{})});
 	selN=new Set([n.id]);order=[n.id];selE.clear();
 	render();show(n);edit(n.id,pre);
 }
@@ -1092,7 +1108,7 @@ function connect(){
 		S.nodes.forEach(n=>{if(n.from&&rm.size&&ids.includes(n.id)&&ids.includes(n.from)&&!S.edges.some(e=>e.a===n.from&&e.b===n.id||e.b===n.from&&e.a===n.id))delete n.from});
 		changed();status(`선 ${rm.size}개를 없앴습니다 (다시 Space를 누르면 연결)`);return;
 	}
-	commit();pairs.forEach(([a,b])=>S.edges.push({id:nid('e'),a,b,style:def.style,arrow:def.arrow}));
+	commit();pairs.forEach(([a,b])=>S.edges.push({id:nid('e'),a,b,style:def.style,arrow:def.arrow,...(Number.isInteger(def.lc)?{lc:def.lc}:{})}));
 	changed();status(`선 ${pairs.length}개를 연결했습니다`);
 }
 function level(d){
@@ -1102,8 +1118,9 @@ function level(d){
 	if(!showLv)status('계층을 바꿨습니다. 숫자는 계층 보기를 켜면 보입니다');
 }
 function setEdge(k,v){
-	if(selE.size){commit();S.edges.forEach(e=>{if(selE.has(e.id))e[k]=v});changed()}
-	else{def[k]=v;ui();save();status('새로 만드는 선에 적용됩니다')}
+	const put=o=>{if(v===undefined)delete o[k];else o[k]=v};
+	if(selE.size){commit();S.edges.forEach(e=>{if(selE.has(e.id))put(e)});changed()}
+	else{put(def);ui();save();status('새로 만드는 선에 적용됩니다')}
 }
 
 /* ---------- arrange ---------- */
@@ -2008,6 +2025,8 @@ Object.assign(CMD,{outline:openOutline,present:presStart});
 
 Object.assign(CMD,{frame:makeFrame,group:()=>setGroup(true),ungroup:()=>setGroup(false),fold:()=>{const one=selN.size===1&&[...selN][0];if(one)toggleFold(one)},pin:togglePin});
 $$('[data-cmd]').forEach(b=>b.addEventListener('click',()=>CMD[b.dataset.cmd]?.()));
+$$('[data-elc]').forEach(b=>b.addEventListener('click',()=>setEdge('lc',b.dataset.elc==='auto'?undefined:+b.dataset.elc)));
+$$('[data-ilc]').forEach(b=>b.addEventListener('click',()=>{const e=inEdge();if(!e)return;commit();const v=b.dataset.ilc;if(v==='auto'){delete e.lc;delete def.lc}else{e.lc=+v;def.lc=+v}changed()}));
 $$('[data-ert]').forEach(b=>b.addEventListener('click',()=>{if(!selE.size)return;commit();S.edges.forEach(e=>{if(selE.has(e.id)){if(b.dataset.ert==='auto')delete e.rt;else e.rt=b.dataset.ert}});changed()}));
 function openHelp(){closeMenus();$('#help').classList.add('on');$('#hClose').focus()}
 const helpOff=()=>{$('#help').classList.remove('on');stage.focus({preventScroll:true})};
@@ -2199,7 +2218,7 @@ function valid(o){return o&&Array.isArray(o.nodes)&&Array.isArray(o.edges)&&o.no
 function clean(o){
 	const ids=new Set(o.nodes.map(n=>n.id));
 	return{nodes:o.nodes.map(n=>({id:n.id,text:n.text,x:+n.x,y:+n.y,lv:clamp(Math.round(+n.lv||0)),...(+n.w>=46&&+n.w<=3000?{w:Math.round(+n.w)}:{}),...(+n.h>=20&&+n.h<=3000?{h:Math.round(+n.h)}:{}),...(typeof n.from==='string'?{from:n.from}:{}),...(hasC(n)?{c:n.c}:{}),...(SHK.has(n.sh)?{sh:n.sh}:{}),...(BSK.has(n.bs)?{bs:n.bs}:{}),...(n.shd===true?{shd:true}:{}),...(n.tb===true?{tb:true}:{}),...(n.ti===true?{ti:true}:{}),...(n.tu===true?{tu:true}:{}),...(n.tst===true?{tst:true}:{}),...(FS[n.fs]?{fs:n.fs}:{}),...(n.ta==='c'||n.ta==='r'?{ta:n.ta}:{}),...(Number.isInteger(n.tc)&&n.tc>=0&&n.tc<8?{tc:n.tc}:{}),...(n.fr===true?{fr:true}:{}),...(typeof n.memo==='string'&&n.memo.trim()?{memo:n.memo.slice(0,5000)}:{}),...(typeof n.url==='string'&&/^https?:\/\/\S+$/i.test(n.url)?{url:n.url.slice(0,500)}:{}),...(typeof n.chk==='boolean'?{chk:n.chk}:{}),...(typeof n.img==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(n.img)?{img:n.img}:{}),...(typeof n.imgd==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(n.imgd)&&n.imgd.length<2e6?{imgd:n.imgd}:{}),...(n.fold===true?{fold:true}:{}),...(n.pin===true?{pin:true}:{}),...(typeof n.grp==='string'&&/^[\w-]{1,40}$/.test(n.grp)?{grp:n.grp}:{})})),
-		edges:o.edges.filter(e=>e&&ids.has(e.a)&&ids.has(e.b)).map(e=>({...(typeof e.label==='string'&&e.label.trim()?{label:e.label.slice(0,120)}:{}),id:typeof e.id==='string'?e.id:nid('e'),a:e.a,b:e.b,style:['solid','dashed','dotted'].includes(e.style)?e.style:'solid',arrow:['none','end','start','both'].includes(e.arrow)?e.arrow:'none',...(e.rt==='curve'||e.rt==='straight'?{rt:e.rt}:{}),...(Number.isInteger(e.pa)&&e.pa>=0&&e.pa<8?{pa:e.pa}:{}),...(Number.isInteger(e.pb)&&e.pb>=0&&e.pb<8?{pb:e.pb}:{})}))};
+		edges:o.edges.filter(e=>e&&ids.has(e.a)&&ids.has(e.b)).map(e=>({...(typeof e.label==='string'&&e.label.trim()?{label:e.label.slice(0,120)}:{}),id:typeof e.id==='string'?e.id:nid('e'),a:e.a,b:e.b,style:['solid','dashed','dotted'].includes(e.style)?e.style:'solid',arrow:['none','end','start','both'].includes(e.arrow)?e.arrow:'none',...(e.rt==='curve'||e.rt==='straight'?{rt:e.rt}:{}),...(Number.isInteger(e.lc)&&e.lc>=-1&&e.lc<8?{lc:e.lc}:{}),...(Number.isInteger(e.pa)&&e.pa>=0&&e.pa<8?{pa:e.pa}:{}),...(Number.isInteger(e.pb)&&e.pb>=0&&e.pb<8?{pb:e.pb}:{})}))};
 }
 function fillIO(){
 	$('#tJson').setAttribute('aria-pressed',mode==='json');$('#tTxt').setAttribute('aria-pressed',mode==='txt');
@@ -2234,7 +2253,7 @@ function packState(){return{S,showLv,def,lay,snap,sortBy,route:route_,flow,fl}}
 const stOf=b=>b===cur?packState():b.st;
 function applyState(st){
 	S=st.S;fixFrom();showLv=st.showLv===undefined?true:!!st.showLv;
-	def=st.def?{style:st.def.style||'solid',arrow:st.def.arrow||'none'}:{style:'solid',arrow:'none'};
+	def=st.def?{style:st.def.style||'solid',arrow:st.def.arrow||'none',...(Number.isInteger(st.def.lc)&&st.def.lc>=-1&&st.def.lc<8?{lc:st.def.lc}:{})}:{style:'solid',arrow:'none'};
 	lay=st.lay==='radial'?'radial':'tree';snap=st.snap===undefined?true:!!st.snap;
 	sortBy=['pos','text','lv','made'].includes(st.sortBy)?st.sortBy:'pos';
 	route_=st.route==='straight'?'straight':'curve';
@@ -2404,12 +2423,12 @@ function boardSVG(IM={}){
 	const NM=new Map(S.nodes.map(n=>[n.id,n]));
 	S.edges.forEach(e=>{
 		const h=$(`#edges path.hit[data-e="${e.id}"]`);if(!h)return;
-		const nb=NM.get(e.b),na=NM.get(e.a),ci=hasC(nb)?nb.c:hasC(na)?na.c:-1,col=ci>=0?PAL[ci]:T.edge,mk=`url(#m${ci+1})`;
+		const nb=NM.get(e.b),na=NM.get(e.a),ci=eCol(e,nb,na),col=ci>=0?PAL[ci]:T.edge,mk=`url(#m${ci+1})`;
 		o+=`<path d="${h.getAttribute('d')}" fill="none" stroke="${col}" stroke-width="${e.style==='dotted'?2.6:2}" stroke-linecap="round"${e.style==='dashed'?' stroke-dasharray="9 6"':e.style==='dotted'?' stroke-dasharray="0 6"':''}${e.arrow==='end'||e.arrow==='both'?` marker-end="${mk}"`:''}${e.arrow==='start'||e.arrow==='both'?` marker-start="${mk}"`:''}/>`;
 	});
 	S.edges.forEach(e=>{
 		const m=lastMid.get(e.id);if(!e.label||!m)return;
-		const nb=NM.get(e.b),na=NM.get(e.a),ci=hasC(nb)?nb.c:hasC(na)?na.c:-1,col=ci>=0?PAL[ci]:T.edge;
+		const nb=NM.get(e.b),na=NM.get(e.a),ci=eCol(e,nb,na),col=ci>=0?PAL[ci]:T.edge;
 		ctx.font='500 13px "Noto Sans KR",sans-serif';const w=ctx.measureText(e.label).width+16;
 		o+=`<rect x="${m[0]-w/2}" y="${m[1]-10}" width="${w}" height="20" rx="7" fill="${T.bg}" stroke="${col}" stroke-opacity=".4"/><text x="${m[0]}" y="${m[1]+4.5}" text-anchor="middle" font-size="13" font-weight="500" fill="${col}">${X(e.label)}</text>`;
 	});
