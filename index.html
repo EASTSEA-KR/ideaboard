@@ -250,7 +250,7 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .nd.im .tx:empty:not([contenteditable])::before{content:none}
 .nd.im .tx:empty:not([contenteditable]){min-height:0}
 .nd.hit{outline:3px solid #fab005;outline-offset:3px}
-.elab{position:absolute;transform:translate(-50%,-50%);background:var(--bg);color:var(--lc,var(--edge));font:500 13px/18px var(--f);padding:1px 8px;border-radius:7px;white-space:pre;cursor:pointer;border:1px solid color-mix(in srgb,var(--lc,var(--edge)) 40%,transparent);z-index:1}
+.elab{position:absolute;transform:translate(-50%,-50%);user-select:none;-webkit-user-select:none;background:var(--bg);color:var(--lc,var(--edge));font:500 13px/18px var(--f);padding:1px 8px;border-radius:7px;white-space:pre;cursor:pointer;border:1px solid color-mix(in srgb,var(--lc,var(--edge)) 40%,transparent);z-index:1}
 .elab.on{color:var(--acc);border-color:var(--acc)}
 .elab[contenteditable]{cursor:text;outline:2px solid var(--acc);min-width:48px;z-index:4;user-select:text;-webkit-user-select:text}
 .elab:empty::before{content:"관계 이름";color:var(--mute)}
@@ -1497,6 +1497,14 @@ function tick(){
 /* ---------- pointer ---------- */
 let pd=null,nudgeT=0,lastDown={id:null,t:0};const pts=new Map();
 stage.addEventListener('contextmenu',e=>e.preventDefault());
+/* text picked up by a box selection (relation names, etc.) would make the next drag carry that text instead of the objects */
+stage.addEventListener('dragstart',e=>{if(!e.target.closest?.('[contenteditable]'))e.preventDefault()});
+stage.addEventListener('pointerdown',e=>{
+	if(e.target.closest('[contenteditable]'))return;
+	const g=getSelection();if(g&&g.rangeCount&&!g.isCollapsed&&!g.anchorNode?.parentElement?.closest('[contenteditable]'))g.removeAllRanges();
+	/* a mouse drag on the board moves objects or draws a box: never select text or start a browser drag */
+	if(e.pointerType==='mouse'&&e.button===0&&!e.target.closest('a,input,textarea,select,#mini')){e.preventDefault();if(document.activeElement!==stage)stage.focus({preventScroll:true})}
+},true);
 stage.addEventListener('pointerdown',e=>{
 	if(e.target.closest('[contenteditable]'))return;
 	if(e.target.closest('a.lk'))return;
