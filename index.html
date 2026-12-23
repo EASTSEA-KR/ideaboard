@@ -275,6 +275,10 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 #panel button{padding:0 4px;min-width:0}
 #panel .wide{width:100%;margin-top:6px}
+#panel .rng{display:grid;grid-template-columns:72px 1fr 38px;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+#panel .rng input{width:100%;accent-color:var(--acc);margin:0}
+#panel .rng output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+#panel h3 .lnk{border:0;background:none;padding:0;color:var(--acc);font-size:12px;cursor:pointer;min-height:0}
 #panel .sws{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;justify-items:center;margin-top:2px}
 #panel .sw{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important}
 #panel textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:15px/1.5 var(--f);background:var(--bg);color:var(--ink);resize:vertical}
@@ -376,6 +380,11 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <div class="g2"><button data-route="curve" title="부드러운 곡선 (겹침이 적음)">곡선</button><button data-route="straight" title="직선">직선</button></div>
 <h3>Ctrl+Enter로 만들 때 놓는 방향</h3>
 <div class="g2"><button data-lay="tree" title="오른쪽으로 뻗는 트리 모양">트리</button><button data-lay="radial" title="사방으로 퍼지는 방사형">방사형</button></div>
+<h3>플로팅<small><button id="flReset" class="lnk" title="간격·당기는 힘·제자리 유지를 처음 값으로">기본값</button></small></h3>
+<div class="rng"><label for="flGap" title="객체끼리 떨어지려는 거리. 크게 하면 넓게 퍼지고, 작게 하면 촘촘해집니다">간격</label><input id="flGap" type="range" min="0.5" max="2" step="0.05"><output for="flGap"></output></div>
+<div class="rng"><label for="flTen" title="선이 두 객체를 당기는 힘. 크게 하면 조금만 멀어져도 바로 당겨옵니다">당기는 힘</label><input id="flTen" type="range" min="0.25" max="3" step="0.05"><output for="flTen"></output></div>
+<div class="rng"><label for="flHold" title="플로팅을 켰을 때 자리로 돌아가려는 힘. 0이면 자유롭게 움직입니다">제자리 유지</label><input id="flHold" type="range" min="0" max="3" step="0.05"><output for="flHold"></output></div>
+<p class="note">플로팅 중에 움직이면 바로 반영됩니다. 보드마다 따로 저장됩니다.</p>
 <h3>영역</h3>
 <button data-cmd="frame" class="wide" title="구역을 나누는 큰 상자. 제목을 끌면 안의 객체가 함께 움직입니다">영역 만들기</button>
 <p class="note">객체를 고르면 색·모양·글자를, 선을 고르면 선 종류·화살표·관계 이름을 여기서 바꿉니다.</p>
@@ -643,7 +652,7 @@ function firstView(){
 	if(view.k<.8){let a=1e9,b=1e9;S.nodes.forEach(n=>{a=Math.min(a,n.x);b=Math.min(b,n.y)});view.k=.8;view.x=40-a*.8;view.y=40-b*.8;applyView()}
 }
 
-let S,selN=new Set(),selE=new Set(),order=[],hist=[],fut=[],view={x:0,y:0,k:1},editing=null,showLv=false,def={style:'solid',arrow:'none'},lay='tree',snap=false,sortBy='pos',route_='curve',flow='h';
+let S,selN=new Set(),selE=new Set(),order=[],hist=[],fut=[],view={x:0,y:0,k:1},editing=null,showLv=false,def={style:'solid',arrow:'none'},lay='tree',snap=false,sortBy='pos',route_='curve',flow='h',fl={gap:1,ten:1,hold:1};
 const sn=v=>snap?Math.round(v/24)*24:Math.round(v);
 const size={};
 const ser=()=>JSON.stringify(S);
@@ -655,7 +664,13 @@ function info(){
 	if(a===0&&b===1){$('#stat').textContent='선 끝의 점을 누르면 연결 위치를 바꿀 수 있습니다';return}
 	$('#stat').textContent=a||b?[a&&`객체 ${a}개`,b&&`선 ${b}개`].filter(Boolean).join(', ')+' 선택':`객체 ${S.nodes.length}개 · 선 ${S.edges.length}개`;
 }
-function changed(){render();save();if(sim)heat(.25)}
+/* a parent link (from) only counts while a line still joins the two objects; otherwise it would act
+   as an invisible line in floating, arranging and folding */
+function fixFrom(st=S){
+	const ids=new Set(st.nodes.map(n=>n.id)),ek=new Set(st.edges.map(e=>e.a<e.b?e.a+'|'+e.b:e.b+'|'+e.a));
+	st.nodes.forEach(n=>{if(n.from&&(!ids.has(n.from)||!ek.has(n.from<n.id?n.from+'|'+n.id:n.id+'|'+n.from)))delete n.from});
+}
+function changed(){fixFrom();render();save();if(sim)heat(.25)}
 
 /* ---------- structure: one cycle-safe tree over the board, shared by folding, progress, outline and presenting ---------- */
 let ST={down:new Map(),up:new Map(),kids:new Map(),par:new Map(),order:[]},HID=new Set(),FCNT=new Map();
@@ -870,6 +885,7 @@ function ui(){
 	$$('[data-arrow]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.arrow===same('arrow')));
 	$('#cLv').checked=showLv;
 	$$('[data-lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lay===lay));
+	[['flGap','gap'],['flTen','ten'],['flHold','hold']].forEach(([i,k])=>{const el=$('#'+i);if(document.activeElement!==el)el.value=fl[k];el.nextElementSibling.textContent=+(+fl[k]).toFixed(2)+'×'});
 	$('#cSnap').checked=snap;
 	{const ns=[...selN].map(i=>get(i)).filter(Boolean),one=f=>ns.length&&ns.every(n=>n[f]===ns[0][f])?ns[0][f]:null,dis=!ns.length;
 	$('#pObj').hidden=!nN;$('#pEdge').hidden=!(nE&&!nN);$('#pBoard').hidden=!!(nN||nE);
@@ -1353,6 +1369,9 @@ let sim=null;const pinned=new Set();
 function simStart(){
 	commit();
 	sim={a:1,t:0,v:new Map(),all:selN.size<2,mv:new Set(selN),known:new Set(S.nodes.map(n=>n.id)),raf:0};
+	/* each object remembers where it was when floating began and is pulled back there softly,
+	   so floating tidies the board you arranged instead of squeezing it into a new shape */
+	sim.home=new Map(VIS().map(n=>{const b=box(n);return[n.id,[b.cx,b.cy]]}));
 	$('#bFloat').setAttribute('aria-pressed','true');heat(1);
 	status(sim.all?'객체들이 서로 밀고 당기며 자리를 잡습니다':`선택한 ${sim.mv.size}개와 새로 만드는 객체만 움직입니다`);
 }
@@ -1365,7 +1384,7 @@ function simStop(){
 	S.nodes.forEach(n=>{n.x=sn(n.x);n.y=sn(n.y)});changed();
 }
 function heat(a){if(!sim)return;sim.a=Math.max(sim.a,a);if(a>=.3)sim.t=Math.min(sim.t,600);if(!sim.raf)sim.raf=requestAnimationFrame(tick)}
-const MAG=90,MAGK=11;
+const MAG=90,MAGK=11,HOMEK=.03,HOMEF=.001;
 /* object weight: hubs (many links, big branches) are heavy and move little, leaves are light and make room around them.
    a pinned object never moves; its weight still counts for the objects around it */
 function weights(){
@@ -1394,10 +1413,10 @@ function tick(){
 		const A=B.get(ns[i].id),C=B.get(ns[j].id);let dx=C.cx-A.cx,dy=C.cy-A.cy;
 		if(!dx&&!dy){dx=Math.random()-.5;dy=Math.random()-.5}
 		const d2=dx*dx+dy*dy,d=Math.sqrt(d2);
-		if(d<520){const f=Math.min(30,26000/d2);add(ns[i].id,-dx/d*f,-dy/d*f);add(ns[j].id,dx/d*f,dy/d*f)}
+		if(d<520*fl.gap){const f=Math.min(30,26000*fl.gap*fl.gap/d2);add(ns[i].id,-dx/d*f,-dy/d*f);add(ns[j].id,dx/d*f,dy/d*f)}
 		/* like poles of a magnet: a soft push that grows as the edges come closer than MAG px */
 		const gap=Math.max(Math.abs(dx)-(A.w+C.w)/2,Math.abs(dy)-(A.h+C.h)/2);
-		if(gap<MAG){const q=1-Math.max(gap,0)/MAG,f=MAGK*q*q;add(ns[i].id,-dx/d*f,-dy/d*f);add(ns[j].id,dx/d*f,dy/d*f)}
+		if(gap<MAG*fl.gap){const q=1-Math.max(gap,0)/(MAG*fl.gap),f=MAGK*q*q;add(ns[i].id,-dx/d*f,-dy/d*f);add(ns[j].id,dx/d*f,dy/d*f)}
 		const ox=(A.w+C.w)/2+26-Math.abs(dx),oy=(A.h+C.h)/2+18-Math.abs(dy);
 		if(ox>0&&oy>0){
 			if(ox/(A.w+C.w)<oy/(A.h+C.h)){const f=ox*.5*Math.sign(dx||1);add(ns[i].id,-f,0);add(ns[j].id,f,0)}
@@ -1406,7 +1425,7 @@ function tick(){
 	}
 	const seen=new Set(),spring=(x,y)=>{
 		const k=x<y?x+'|'+y:y+'|'+x;if(seen.has(k)||!B.has(x)||!B.has(y)||x===y)return;seen.add(k);
-		const A=B.get(x),C=B.get(y),dx=C.cx-A.cx,dy=C.cy-A.cy,d=Math.hypot(dx,dy)||1,L0=90+(A.w+C.w)*.45,f=(get(x).pin||get(y).pin?.13:.08)*(d-L0);
+		const A=B.get(x),C=B.get(y),dx=C.cx-A.cx,dy=C.cy-A.cy,d=Math.hypot(dx,dy)||1,L0=90*fl.gap+(A.w+C.w)*.45,f=(get(x).pin||get(y).pin?.13:.08)*fl.ten*(d-L0);
 		add(x,dx/d*f,dy/d*f);add(y,-dx/d*f,-dy/d*f);
 	};
 	S.edges.forEach(e=>spring(e.a,e.b));ns.forEach(n=>n.from&&spring(n.from,n.id));
@@ -1445,11 +1464,13 @@ function tick(){
 			const cand=[[mx,my]];for(let k=0;k<8;k++){const t=k*Math.PI/4;cand.push([mx+Math.cos(t)*130,my+Math.sin(t)*90],[o.cx+Math.cos(t)*110,o.cy+Math.sin(t)*80])}
 			for(const i of inc.get(id)||[])for(const g of segs){const[a1,b1]=segs[i];if(g[0]===a1||g[0]===b1||g[1]===a1||g[1]===b1)continue;if(cr(B.get(a1),B.get(b1),g[2],g[3])){const vx=g[3].cx-g[2].cx,vy=g[3].cy-g[2].cy,l2=vx*vx+vy*vy||1,t=((o.cx-g[2].cx)*vx+(o.cy-g[2].cy)*vy)/l2,qx=g[2].cx+vx*t,qy=g[2].cy+vy*t;cand.push([2*qx-o.cx,2*qy-o.cy]);if(cand.length>24)break}}
 			const now=xc(id);let best=null,bc=now;
-			for(const[cx,cy]of cand){const c=xc(id,[id,{cx,cy}]);if(c<bc){bc=c;best=[cx,cy]}}
-			if(best){const n=get(id);n.x=best[0]-o.w/2;n.y=best[1]-o.h/2;B.set(id,{...o,x:n.x,y:n.y,cx:best[0],cy:best[1]});sim.v.set(id,[0,0])}
+			const hm=sim.home?.get(id);
+			for(const[cx,cy]of cand){if(hm&&Math.hypot(cx-hm[0],cy-hm[1])>130)continue;/* don't jump far from where it was placed */
+				let hit=false;for(const[k,q]of B){if(k!==id&&Math.abs(q.cx-cx)<(q.w+o.w)/2+14&&Math.abs(q.cy-cy)<(q.h+o.h)/2+10){hit=true;break}}if(hit)continue;/* nor onto another object */const c=xc(id,[id,{cx,cy}]);if(c<bc){bc=c;best=[cx,cy]}}
+			if(best){const n=get(id);n.x=best[0]-o.w/2;n.y=best[1]-o.h/2;B.set(id,{...o,x:n.x,y:n.y,cx:best[0],cy:best[1]});sim.v.set(id,[0,0]);sim.home?.set(id,[best[0],best[1]])}
 		}
 	}
-	if(nx&&sim.t%45===0&&nx>=(sim.lastX??1e9)){knot.forEach(id=>{if(canMove(id)){const n=get(id);n.x+=(Math.random()-.5)*70;n.y+=(Math.random()-.5)*70}})}
+	if(nx&&sim.t%45===0&&sim.t<900&&nx>=(sim.lastX??1e9)){knot.forEach(id=>{if(canMove(id)){const n=get(id);n.x+=(Math.random()-.5)*70;n.y+=(Math.random()-.5)*70}})}
 	if(sim.t%45===0)sim.lastX=nx;
 	if(sim.t%12===0&&!sim.hl)$('#stat').textContent=nx?`꼬임 ${nx}곳 푸는 중`:'꼬임 없음';
 	let gx=0,gy=0;ns.forEach(n=>{const b=B.get(n.id);gx+=b.cx;gy+=b.cy});gx/=ns.length||1;gy/=ns.length||1;
@@ -1457,7 +1478,9 @@ function tick(){
 	ns.forEach(n=>{
 		if(!canMove(n.id)||n.id===editing)return;
 		const b=B.get(n.id),f=Fx.get(n.id),v=sim.v.get(n.id)||[0,0];
-		f[0]+=(gx-b.cx)*.004;f[1]+=(gy-b.cy)*.004;
+		const h=sim.home?.get(n.id);
+		if(h&&fl.hold>0){f[0]+=(h[0]-b.cx)*HOMEK*fl.hold;f[1]+=(h[1]-b.cy)*HOMEK*fl.hold;h[0]+=(b.cx-h[0])*HOMEF;h[1]+=(b.cy-h[1])*HOMEF}
+		else{f[0]+=(gx-b.cx)*.004;f[1]+=(gy-b.cy)*.004}
 		const m=W.get(n.id)||1;v[0]=(v[0]+f[0]*a/m)*.55;v[1]=(v[1]+f[1]*a/m)*.55;
 		const sp=Math.hypot(v[0],v[1]);if(sp>36){v[0]*=36/sp;v[1]*=36/sp}
 		sim.v.set(n.id,v);n.x+=v[0];n.y+=v[1];moved+=sp;
@@ -1598,7 +1621,7 @@ function up(e){
 	}
 	else if(pd.rs){if(pd.moved){hist.push(pd.pre);if(hist.length>200)hist.shift();fut=[];changed()}}
 	else if(pd.drag){
-		if(pd.moved){pinned.clear();if(!sim){hist.push(pd.pre);fut=[]}changed()}
+		if(pd.moved){if(sim?.home)pd.orig?.forEach(([n])=>{const b=box(n);sim.home.set(n.id,[b.cx,b.cy])});pinned.clear();if(!sim){hist.push(pd.pre);fut=[]}changed()}
 		else if(pd.was&&selN.size>1){selN=new Set([pd.id]);order=[pd.id];render()}
 	}else if(pd.band){
 		band.style.display='none';
@@ -2151,6 +2174,12 @@ $$('[data-route]').forEach(b=>b.addEventListener('click',()=>{route_=b.dataset.r
 $$('[data-sort]').forEach(b=>b.addEventListener('click',()=>{sortBy=b.dataset.sort;ui();save()}));
 $$('[data-al]').forEach(b=>b.addEventListener('click',()=>align(b.dataset.al)));
 $('#cSnap').addEventListener('change',e=>{snap=e.target.checked;save();status(snap?'옮기거나 새로 만드는 객체가 격자에 붙습니다':'격자에 붙이지 않습니다')});
+[['flGap','gap'],['flTen','ten'],['flHold','hold']].forEach(([i,k])=>{
+	const el=$('#'+i);
+	el.addEventListener('input',()=>{fl[k]=+el.value;el.nextElementSibling.textContent=+(+el.value).toFixed(2)+'×';if(sim){sim.W=null;heat(.6)}});
+	el.addEventListener('change',()=>{save()});
+});
+on('#flReset',()=>{fl={gap:1,ten:1,hold:1};ui();if(sim)heat(.6);save();status('플로팅 설정을 처음 값으로 되돌렸습니다')});
 $$('[data-lay]').forEach(b=>b.addEventListener('click',()=>{lay=b.dataset.lay;flow=lay==='tree'?'h':'auto';changed();status(lay==='tree'?'새 객체를 오른쪽 트리 모양으로 놓습니다':'새 객체를 사방으로 퍼지게 놓습니다')}));
 on('#bIn',()=>zoomAt(1.2,stage.clientWidth/2,stage.clientHeight/2));
 on('#bOut',()=>zoomAt(1/1.2,stage.clientWidth/2,stage.clientHeight/2));
@@ -2193,15 +2222,17 @@ on('#bLoad',()=>{
 const BKEY='ideaboard.boards.v2';
 let boards=[],cur=null,deleted=[];
 const bid=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function packState(){return{S,showLv,def,lay,snap,sortBy,route:route_,flow}}
+function packState(){return{S,showLv,def,lay,snap,sortBy,route:route_,flow,fl}}
 const stOf=b=>b===cur?packState():b.st;
 function applyState(st){
-	S=st.S;showLv=st.showLv===undefined?true:!!st.showLv;
+	S=st.S;fixFrom();showLv=st.showLv===undefined?true:!!st.showLv;
 	def=st.def?{style:st.def.style||'solid',arrow:st.def.arrow||'none'}:{style:'solid',arrow:'none'};
 	lay=st.lay==='radial'?'radial':'tree';snap=st.snap===undefined?true:!!st.snap;
 	sortBy=['pos','text','lv','made'].includes(st.sortBy)?st.sortBy:'pos';
 	route_=st.route==='straight'?'straight':'curve';
 	flow=['h','v','auto'].includes(st.flow)?st.flow:'h';
+	const fv=(v,a,b)=>Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):1;
+	fl={gap:fv(st.fl?.gap,.5,2),ten:fv(st.fl?.ten,.25,3),hold:fv(st.fl?.hold,0,3)};
 }
 function normBoard(b){
 	if(!b||!b.st||!valid(b.st.S))return null;
