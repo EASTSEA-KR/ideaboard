@@ -825,7 +825,7 @@ function layList(){
 	const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 	box.innerHTML=L.map(l=>`<div class="lay" data-lid="${l.id}"><button class="lnm" aria-pressed="${same(l)}" title="이 배치로 돌아가기 (더블클릭: 이름 바꾸기)"><span>${esc(l.name)}</span><small>${hm(l.at)}</small></button><button class="lx" title="이 배치 지우기" aria-label="${esc(l.name)} 지우기">✕</button></div>`).join('');
 }
-function changed(){fixFrom();render();save();if(sim)heat(.25)}
+function changed(){fixFrom();render();save();if(sim){sim.com=null;heat(.25)}}
 
 /* ---------- structure: one cycle-safe tree over the board, shared by folding, progress, outline and presenting ---------- */
 let ST={down:new Map(),up:new Map(),kids:new Map(),par:new Map(),order:[]},HID=new Set(),FCNT=new Map();
@@ -1622,14 +1622,18 @@ function tick(){
 	const ns=VIS().filter(n=>!n.fr),B=new Map(ns.map(n=>[n.id,box(n)])),Fx=new Map(ns.map(n=>[n.id,[0,0]])),a=sim.a;
 	if(!sim.W||sim.t%30===0){sim.W=weights();
 		/* links per object, for "뭉치기" (tight clusters) and "허브 공간" (room around busy objects) */
-		const nb=new Map(ns.map(n=>[n.id,new Set()]));S.edges.forEach(e=>{if(nb.has(e.a)&&nb.has(e.b)&&e.a!==e.b){nb.get(e.a).add(e.b);nb.get(e.b).add(e.a)}});sim.nb=nb}
-	const W=sim.W,NB=sim.nb,deg=id=>NB.get(id)?.size||0;
+		const nb=new Map(ns.map(n=>[n.id,new Set()]));S.edges.forEach(e=>{if(nb.has(e.a)&&nb.has(e.b)&&e.a!==e.b){nb.get(e.a).add(e.b);nb.get(e.b).add(e.a)}});sim.nb=nb;
+		/* bunches for "뭉치기": label propagation (each object takes the label most of its neighbours have), computed once */
+		if(fl.clu&&!sim.com){const L=new Map(ns.map((n,i)=>[n.id,i])),ids=ns.map(n=>n.id).sort();
+			for(let it=0;it<12;it++){let ch=0;ids.forEach(id=>{const cnt=new Map();nb.get(id).forEach(m=>cnt.set(L.get(m),(cnt.get(L.get(m))||0)+1));if(!cnt.size)return;let best=L.get(id),bc=cnt.get(best)||0;cnt.forEach((c,l)=>{if(c>bc||(c===bc&&l<best)){best=l;bc=c}});if(best!==L.get(id)){L.set(id,best);ch++}});if(!ch)break}
+			sim.com=L}}
+	const W=sim.W,NB=sim.nb,deg=id=>NB.get(id)?.size||0,COM=fl.clu?sim.com:null,same=(a,b)=>COM&&COM.get(a)===COM.get(b);
 	const add=(id,x,y)=>{const f=Fx.get(id);f[0]+=x;f[1]+=y};
 	for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){
 		const A=B.get(ns[i].id),C=B.get(ns[j].id);let dx=C.cx-A.cx,dy=C.cy-A.cy;
 		if(!dx&&!dy){dx=Math.random()-.5;dy=Math.random()-.5}
 		const d2=dx*dx+dy*dy,d=Math.sqrt(d2);
-		if(d<520*fl.gap){const hr=fl.hub?Math.min(4,1+fl.hub*.35*(Math.max(0,deg(ns[i].id)-2)+Math.max(0,deg(ns[j].id)-2))):1,f=Math.min(30*hr,26000*fl.gap*fl.gap*hr/d2);add(ns[i].id,-dx/d*f,-dy/d*f);add(ns[j].id,dx/d*f,dy/d*f)}
+		if(d<520*fl.gap){const hr=(fl.hub?Math.min(4,1+fl.hub*.35*(Math.max(0,deg(ns[i].id)-2)+Math.max(0,deg(ns[j].id)-2))):1)*(COM?(same(ns[i].id,ns[j].id)?Math.max(.55,1-.22*fl.clu):1+.6*fl.clu):1),f=Math.min(30*hr,26000*fl.gap*fl.gap*hr/d2);add(ns[i].id,-dx/d*f,-dy/d*f);add(ns[j].id,dx/d*f,dy/d*f)}
 		/* like poles of a magnet: a soft push that grows as the edges come closer than MAG px */
 		const gap=Math.max(Math.abs(dx)-(A.w+C.w)/2,Math.abs(dy)-(A.h+C.h)/2);
 		if(gap<MAG*fl.gap){const q=1-Math.max(gap,0)/(MAG*fl.gap),f=MAGK*q*q;add(ns[i].id,-dx/d*f,-dy/d*f);add(ns[j].id,dx/d*f,dy/d*f)}
@@ -1643,9 +1647,8 @@ function tick(){
 		const k=x<y?x+'|'+y:y+'|'+x;if(seen.has(k)||!B.has(x)||!B.has(y)||x===y)return;seen.add(k);
 		const A=B.get(x),C=B.get(y),dx=C.cx-A.cx,dy=C.cy-A.cy,d=Math.hypot(dx,dy)||1;
 		let L0=90*fl.gap+(A.w+C.w)*.45,kk=1;
-		if(fl.clu&&NB){/* a line inside a tight-knit bunch (many shared neighbours) pulls harder and shorter; a bridge between bunches relaxes */
-			const P=NB.get(x),Q=NB.get(y);if(P&&Q){let cn=0;P.forEach(m=>{if(Q.has(m))cn++});const emb=Math.min(1,cn/Math.max(1,Math.min(P.size,Q.size)-1));
-			L0*=1+fl.clu*(.45*(1-emb)-.3*emb);kk*=Math.max(.3,1+fl.clu*(1.5*emb-.4*(1-emb)))}}
+		if(COM){/* a line inside a bunch pulls harder and shorter; a line between bunches lets go a little */
+			if(same(x,y)){L0*=Math.max(.55,1-.22*fl.clu);kk*=1+.6*fl.clu}else{L0*=1+.15*fl.clu;kk*=Math.max(.35,1-.3*fl.clu)}}
 		if(fl.hub)L0+=fl.hub*14*Math.max(0,Math.max(deg(x),deg(y))-2);
 		const f=(get(x).pin||get(y).pin?.13:.08)*fl.ten*kk*(d-L0);
 		add(x,dx/d*f,dy/d*f);add(y,-dx/d*f,-dy/d*f);
@@ -1696,11 +1699,13 @@ function tick(){
 	if(sim.t%45===0)sim.lastX=nx;
 	if(sim.t%12===0&&!sim.hl)$('#stat').textContent=nx?`꼬임 ${nx}곳 푸는 중`:'꼬임 없음';
 	let gx=0,gy=0;ns.forEach(n=>{const b=B.get(n.id);gx+=b.cx;gy+=b.cy});gx/=ns.length||1;gy/=ns.length||1;
+	const CC=new Map();if(COM){ns.forEach(n=>{const k=COM.get(n.id),b=B.get(n.id),c=CC.get(k)||[0,0,0];c[0]+=b.cx;c[1]+=b.cy;c[2]++;CC.set(k,c)})}
 	let moved=0;
 	ns.forEach(n=>{
 		if(!canMove(n.id)||n.id===editing)return;
 		const b=B.get(n.id),f=Fx.get(n.id),v=sim.v.get(n.id)||[0,0];
 		const h=sim.home?.get(n.id);
+		if(COM){const c=CC.get(COM.get(n.id));if(c&&c[2]>1){const k=.012*fl.clu;f[0]+=(c[0]/c[2]-b.cx)*k;f[1]+=(c[1]/c[2]-b.cy)*k}}/* towards the middle of its bunch */
 		if(h&&fl.hold>0){f[0]+=(h[0]-b.cx)*HOMEK*fl.hold;f[1]+=(h[1]-b.cy)*HOMEK*fl.hold;h[0]+=(b.cx-h[0])*HOMEF;h[1]+=(b.cy-h[1])*HOMEF}
 		else{f[0]+=(gx-b.cx)*.004;f[1]+=(gy-b.cy)*.004}
 		const m=W.get(n.id)||1;v[0]=(v[0]+f[0]*a/m)*.55;v[1]=(v[1]+f[1]*a/m)*.55;
@@ -2421,7 +2426,7 @@ $$('[data-al]').forEach(b=>b.addEventListener('click',()=>align(b.dataset.al)));
 $('#cSnap').addEventListener('change',e=>{snap=e.target.checked;save();status(snap?'옮기거나 새로 만드는 객체가 격자에 붙습니다':'격자에 붙이지 않습니다')});
 [['flGap','gap'],['flTen','ten'],['flHold','hold'],['flClu','clu'],['flHub','hub']].forEach(([i,k])=>{
 	const el=$('#'+i);
-	el.addEventListener('input',()=>{if(!el._c){commit();el._c=1}fl[k]=+el.value;el.nextElementSibling.textContent=+(+el.value).toFixed(2)+'×';if(sim){sim.W=null;heat(.6)}});
+	el.addEventListener('input',()=>{if(!el._c){commit();el._c=1}fl[k]=+el.value;el.nextElementSibling.textContent=+(+el.value).toFixed(2)+'×';if(sim){sim.W=null;sim.com=null;heat(.6)}});
 	el.addEventListener('change',()=>{el._c=0;save()});
 });
 on('#bLaySave',()=>laySave());
