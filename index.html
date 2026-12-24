@@ -441,7 +441,7 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <h3>배치 저장<small>객체 위치만</small></h3>
 <div id="layList"></div>
 <button id="bLaySave" class="wide" title="지금 객체들이 놓인 자리를 이름 붙여 저장">지금 배치 저장</button>
-<p class="note">이름을 누르면 그 배치로 돌아가고, 더블클릭하면 이름을 바꿉니다. 플로팅을 켜면 그 직전 배치가 "플로팅 전"으로 자동 저장됩니다.</p>
+<p class="note">이름을 누르면 그 배치로 돌아가고, 더블클릭하면 이름을 바꿉니다. 플로팅을 켜면 직전 배치가 "플로팅 전"으로, 끄면 결과가 "플로팅 후"로 자동 저장됩니다.</p>
 <h3>영역</h3>
 <button data-cmd="frame" class="wide" title="구역을 나누는 큰 상자. 제목을 끌면 안의 객체가 함께 움직입니다">영역 만들기</button>
 <p class="note">객체를 고르면 색·모양·글자를, 선을 고르면 선 종류·화살표·관계 이름을 여기서 바꿉니다.</p>
@@ -560,6 +560,9 @@ body.presenting .nd.pc{box-shadow:0 0 0 4px var(--acc),0 10px 30px rgb(0 0 0/.2)
 <tr><th>방향키</th><td>그 방향의 객체로 선택 이동</td></tr>
 <tr><th>Shift+클릭 · 빈 곳 끌기</th><td>여러 개 선택</td></tr>
 <tr><th>Ctrl+클릭</th><td>선으로 이어진 객체 모두 선택 (Ctrl+Shift+클릭: 지금 선택에 더하기, 그대로 끌면 함께 이동)</td></tr>
+<tr><th>Ctrl+Alt+클릭</th><td>이어진 객체 중 서식(색·모양·테두리·글자 9가지)이 같은 것 선택. 다시 누를 때마다 이어진 객체의 서식(예: 초록, 파랑·이중선·제목·굵게)을 하나씩 더 같은 것으로 보며 차례로 넓혀 보여 주고(더한 서식이 적은 것 → 덜 닮은 서식이 더 닮은 것 → 적게 골라지는 것 → 색 먼저 지키기 순), 마지막은 Ctrl+클릭과 같음. 그다음은 처음으로 (중간에 서식이 다른 객체가 끼면 거기서 끊김)</td></tr>
+<tr><th>Ctrl+Alt+Shift+클릭</th><td>위 차례를 한 단계 앞으로 되돌리기</td></tr>
+<tr><th>여러 개 고르고 그중 하나를 Ctrl+Alt+클릭</th><td>골라 둔 객체 모두에서 동시에 퍼져 나감. 골라 둔 객체들의 서식은 처음부터 같은 서식으로 봄</td></tr>
 <tr><th>Ctrl+A</th><td>모두 선택</td></tr>
 <tr><th>Esc</th><td>선택 풀기 (집중 보기 중이면 집중 보기 끄기)</td></tr>
 </table></section>
@@ -810,12 +813,15 @@ function ruleList(){
 function layPos(){const pos={};S.nodes.forEach(n=>pos[n.id]=[Math.round(n.x),Math.round(n.y)]);return pos}
 function laySave(name,auto){
 	if(!S.nodes.length)return;
-	const L=(S.lays||[]).filter(l=>!(auto&&l.auto));
+	/* automatic ones keep one slot each ("before" / "after" floating) and replace themselves */
+	const ak=l=>l.auto===1||l.auto===true?'before':l.auto;
+	const L=(S.lays||[]).filter(l=>!(auto&&ak(l)===auto));
 	if(!auto)commit();
 	const n=L.filter(l=>!l.auto).length+1;
-	L.push({id:nid('l'),name:name||('배치 '+n),at:Date.now(),...(auto?{auto:1}:{}),pos:layPos()});
+	L.push({id:nid('l'),name:name||('배치 '+n),at:Date.now(),...(auto?{auto}:{}),pos:layPos()});
 	while(L.length>20){const i=L.findIndex(l=>!l.auto);L.splice(i<0?0:i,1)}
-	S.lays=L;if(!auto){save();ui();status(`"${L[L.length-1].name}"(으)로 저장했습니다`)}
+	const ord=l=>!l.auto?0:ak(l)==='before'?1:2;L.sort((a,b)=>ord(a)-ord(b));/* saved ones first, then 플로팅 전 · 플로팅 후 */
+	S.lays=L;if(!auto){save();ui();status(`"${L[L.length-1].name}"(으)로 저장했습니다`)}else layList();/* show the automatic one right away */
 }
 function layApply(id){
 	const l=(S.lays||[]).find(l=>l.id===id);if(!l)return;
@@ -1274,6 +1280,58 @@ function linkedAll(ids){
 	const seen=new Set(ids),q=[...ids];for(let i=0;i<q.length;i++)(adj.get(q[i])||[]).forEach(m=>{if(!seen.has(m)&&get(m)){seen.add(m);q.push(m)}});
 	return[...seen];
 }
+/* Ctrl+Alt+click: widen step by step by treating one more whole style (a combination of the nine properties
+   that some linked object has, e.g. "green" or "blue·double border·title size·bold") as the same as the clicked object's.
+   A style allowed this way counts only as that exact combination: allowing HW's look does not let green objects through.
+   Order: fewer styles added; then the least alike added style matching more properties; then the smaller pick;
+   then property priority (keeping colour first). Only combinations that pick something new are shown; the last is
+   everything joined by lines (same as Ctrl+click), then it goes back to the first. Ctrl+Alt+Shift+click steps back. */
+const SIMP=[['c','색',-1],['sh','모양','round'],['bs','테두리','solid'],['fs','글자 크기','m'],['tb','굵게',false],['ti','기울임',false],['tu','밑줄',false],['tst','취소선',false],['tc','글자색',-1]];
+const SIMV={sh:{round:'둥근 사각형',rect:'사각형',pill:'알약',ellipse:'타원',diamond:'마름모',hex:'육각형',note:'메모지',text:'글자만'},bs:{solid:'기본 테두리',bold:'굵은 테두리',dashed:'파선',dotted:'점선',double:'이중선',none:'테두리 없음'},fs:{s:'작은 글자',m:'보통 글자',l:'큰 글자',xl:'제목 글자'}};
+function simName(i,v){const k=SIMP[i][0];if(k==='c')return v===-1||v==null?'색 없음':(PALN[v]||'색'+v);if(k==='tc')return v===-1||v==null?'기본 글자색':'글자 '+(PALN[v]||v);if(SIMV[k])return SIMV[k][v]||String(v);return(v?'':'안 ')+SIMP[i][1]}
+let simSel=null;
+function simLevels(id,seedIds){
+	/* every picked object is a starting point, and its style counts as the same from the start */
+	const P=SIMP.length,val=(n,[k,,d])=>n[k]===undefined||n[k]===null?d:n[k],sig=new Map(),look=new Map();
+	S.nodes.forEach(n=>{if(n.fr)return;const v=SIMP.map(p=>val(n,p)),k=JSON.stringify(v);sig.set(n.id,k);look.set(k,v)});
+	const src=[id,...(seedIds||[]).filter(i=>i!==id&&sig.has(i))];if(!sig.has(id))return[];
+	const L0=[...new Set(src.map(i=>sig.get(i)))],bases=L0.map(k=>look.get(k));
+	/* how alike a style is = properties matching its nearest starting style */
+	const near=k=>{const v=look.get(k);let best=bases[0],bm=-1;bases.forEach(b=>{const m=b.reduce((a,x,i)=>a+(x===v[i]),0);if(m>bm){bm=m;best=b}});return{m:bm,b:best,v}};
+	const adj=new Map();S.edges.forEach(e=>{if(HID.has(e.a)||HID.has(e.b))return;(adj.get(e.a)||adj.set(e.a,[]).get(e.a)).push(e.b);(adj.get(e.b)||adj.set(e.b,[]).get(e.b)).push(e.a)});
+	const reach=A=>{const seen=new Set(src),q=[...src],block=new Set();
+		for(let i=0;i<q.length;i++)(adj.get(q[i])||[]).forEach(w=>{if(seen.has(w))return;const k=sig.get(w);if(k===undefined)return;if(A.has(k)){seen.add(w);q.push(w)}else block.add(k)});
+		return{pick:[...seen],block}};
+	const st=[],keys=new Set(['']);let fr=[L0];
+	while(fr.length&&st.length<4000){const nx=[];
+		for(const L of fr){const A=new Set(L),{pick,block}=reach(A),add=L.slice(L0.length),nr=add.map(near);
+			const worst=nr.length?Math.min(...nr.map(o=>o.m)):P;
+			const pri=SIMP.reduce((a,p,i)=>nr.some(o=>o.v[i]!==o.b[i])?a+(1<<(P-1-i)):a,0);
+			st.push({add,pick,worst,pri,nr});
+			block.forEach(k=>{const L2=[...L,k],key=L2.slice(L0.length).sort().join('#');if(keys.has(key))return;keys.add(key);nx.push(L2)})}
+		fr=nx}
+	st.sort((x,y)=>x.add.length-y.add.length||y.worst-x.worst||x.pick.length-y.pick.length||x.pri-y.pri);
+	const all=linkedAll(src),allKey=all.slice().sort().join('|'),lv=[],seen=new Set([allKey,src.slice().sort().join('|')]);
+	st.forEach(o=>{const k=o.pick.slice().sort().join('|');if(seen.has(k))return;seen.add(k);o.desc=o.nr.map(({v,b})=>v.map((x,i)=>x===b[i]?'':simName(i,x)).filter(Boolean).join('·'));lv.push(o)});
+	if(all.length>src.length)lv.push({add:null,pick:all,all:true});
+	lv.src=src;
+	return lv;
+}
+function selSimilar(id,dir){
+	if(!get(id))return;
+	const same=simSel&&simSel.id===id&&selN.size===simSel.n;
+	/* Ctrl+Alt+click on one of several picked objects: all of them are starting points */
+	const seedIds=same?simSel.seed:(selN.has(id)&&selN.size>1?[...selN].filter(i=>i!==id):[]);
+	const lv=simLevels(id,seedIds);
+	if(!lv.length){status('선으로 이어진 객체가 더 없습니다');return}
+	const idx=same?(simSel.idx+dir+lv.length)%lv.length:(dir>0?0:lv.length-1);
+	const{pick,all,desc}=lv[idx],src=lv.src;
+	selN=new Set(pick);order=[...src,...pick.filter(v=>!src.includes(v))];selE.clear();render();
+	simSel={id,idx,n:selN.size,seed:seedIds};
+	const pre=src.length>1?` · 시작 객체 ${src.length}개`:'';
+	const what=all?'서식과 상관없이 이어진 객체 전부(Ctrl+클릭과 같음)':!desc.length?(src.length>1?'시작 객체들과 서식이 같은 객체':'서식 9가지가 모두 같은 객체'):`[${desc.join(' / ')}]도 같은 서식으로 보고 이어진 객체`;
+	status(`${what} ${pick.length-src.length}개를 더 골랐습니다 (${idx+1}/${lv.length}${idx===lv.length-1?' · 다음은 처음으로':''}${pre})`);
+}
 function selLinked(ids,keep){
 	const all=linkedAll(ids);if(keep)all.forEach(id=>selN.add(id));else selN=new Set(all);
 	order=[...selN];selE.clear();render();status(`선으로 이어진 객체 ${all.length}개를 골랐습니다`);
@@ -1583,7 +1641,7 @@ function menu(open){if(open)openMenu($('#bArr'));else closeMenus()}
 /* ---------- floating ---------- */
 let sim=null;const pinned=new Set();
 function simStart(){
-	laySave('플로팅 전',true);
+	laySave('플로팅 전','before');
 	commit();
 	sim={a:1,t:0,v:new Map(),all:selN.size<2,mv:new Set(selN),known:new Set(S.nodes.map(n=>n.id)),raf:0};
 	/* each object remembers where it was when floating began and is pulled back there softly,
@@ -1596,9 +1654,11 @@ function simStart(){
 const canMove=id=>!!sim&&!pinned.has(id)&&!get(id)?.pin&&(sim.all||sim.mv.has(id)||!sim.known.has(id));
 function simStop(){
 	pinned.clear();
-	if(!sim)return;cancelAnimationFrame(sim.raf);sim=null;
+	if(!sim)return;const wasFloat=!sim.hl;cancelAnimationFrame(sim.raf);sim=null;
 	$('#bFloat').setAttribute('aria-pressed','false');
-	S.nodes.forEach(n=>{n.x=sn(n.x);n.y=sn(n.y)});changed();
+	S.nodes.forEach(n=>{n.x=sn(n.x);n.y=sn(n.y)});
+	if(wasFloat)laySave('플로팅 후','after');/* the result of floating, kept next to "플로팅 전" */
+	changed();
 }
 function heat(a){if(!sim)return;sim.a=Math.max(sim.a,a);if(a>=.3)sim.t=Math.min(sim.t,600);if(!sim.raf)sim.raf=requestAnimationFrame(tick)}
 const MAG=90,MAGK=11,HOMEK=.03,HOMEF=.001;
@@ -1779,6 +1839,7 @@ stage.addEventListener('pointerdown',e=>{
 		if(add){selE.has(id)?selE.delete(id):selE.add(id)}else{selN.clear();order=[];selE=new Set([id])}
 		render();pd=null;return;
 	}
+	if(nd&&(e.ctrlKey||e.metaKey)&&e.altKey&&e.button===0){e.preventDefault();selSimilar(nd.dataset.id,e.shiftKey?-1:1);pd=null;return}
 	if(nd&&(e.ctrlKey||e.metaKey)&&e.button===0){
 		/* Ctrl+click: pick everything joined by lines (Ctrl+Shift+click adds it to the selection); drag right away to move it all */
 		const id=nd.dataset.id;selLinked([id],e.shiftKey);
@@ -2500,7 +2561,7 @@ function clean(o){
 			if(Number.isInteger(r.c)&&r.c>=0&&r.c<8)o.c=r.c;if(Number.isInteger(r.tc)&&r.tc>=0&&r.tc<8)o.tc=r.tc;
 			if(RSH.some(([k])=>k===r.sh))o.sh=r.sh;if(RBS.some(([k])=>k===r.bs))o.bs=r.bs;if(RFS.some(([k])=>k===r.fs))o.fs=r.fs;
 			['tb','ti','tu','tst'].forEach(k=>{if(r[k])o[k]=true});return o})}:{}),
-		...(Array.isArray(o.lays)?{lays:o.lays.filter(l=>l&&l.pos&&typeof l.pos==='object').slice(-20).map(l=>{const pos={};for(const k in l.pos){const v=l.pos[k];if(ids.has(k)&&Array.isArray(v)&&Number.isFinite(+v[0])&&Number.isFinite(+v[1]))pos[k]=[Math.round(+v[0]),Math.round(+v[1])]}return{id:typeof l.id==='string'?l.id.slice(0,40):nid('l'),name:String(l.name||'배치').slice(0,40),at:+l.at||Date.now(),...(l.auto?{auto:1}:{}),pos}})}:{})};
+		...(Array.isArray(o.lays)?{lays:o.lays.filter(l=>l&&l.pos&&typeof l.pos==='object').slice(-20).map(l=>{const pos={};for(const k in l.pos){const v=l.pos[k];if(ids.has(k)&&Array.isArray(v)&&Number.isFinite(+v[0])&&Number.isFinite(+v[1]))pos[k]=[Math.round(+v[0]),Math.round(+v[1])]}return{id:typeof l.id==='string'?l.id.slice(0,40):nid('l'),name:String(l.name||'배치').slice(0,40),at:+l.at||Date.now(),...(l.auto==='after'?{auto:'after'}:l.auto?{auto:'before'}:{}),pos}})}:{})};
 }
 function fillIO(){
 	$('#tJson').setAttribute('aria-pressed',mode==='json');$('#tTxt').setAttribute('aria-pressed',mode==='txt');
