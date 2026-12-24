@@ -92,12 +92,12 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 <hr>
 <button data-cmd="save" data-dl>이 보드를 파일로 저장</button>
 <button data-cmd="saveall" data-dl>모든 보드를 파일로 저장</button>
-<button data-cmd="png" data-dl>이미지로 저장 (PNG)</button>
-<button data-cmd="svg" data-dl>이미지로 저장 (SVG)</button>
 <hr class="gd" hidden>
 <button id="gdConn" class="gd" hidden>Google 드라이브에 연결</button>
 <button id="gdOpen" class="gd" hidden>드라이브에서 폴더 열기</button>
 <hr>
+<button data-cmd="png" data-dl>이미지로 저장 (PNG)</button>
+<button data-cmd="svg" data-dl>이미지로 저장 (SVG)</button>
 <button data-cmd="outline">개요 보기·마크다운 내보내기…</button>
 <button id="bIO">JSON·텍스트로 가져오기·내보내기…</button>
 </div></div>
@@ -106,16 +106,27 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 <button data-cmd="undo">실행 취소<kbd>Ctrl+Z</kbd></button>
 <button data-cmd="redo">다시 실행<kbd>Ctrl+Y</kbd></button>
 <hr>
+<button data-cmd="cut">잘라내기<kbd>Ctrl+X</kbd></button>
+<button data-cmd="copy">복사<kbd>Ctrl+C</kbd></button>
+<button data-cmd="paste">붙여넣기<kbd>Ctrl+V</kbd></button>
+<button data-cmd="dup">복제</button>
+<button data-cmd="del">삭제<kbd>Delete</kbd></button>
+<hr>
+<button data-cmd="fcopy">서식 복사<kbd>Ctrl+Alt+C</kbd></button>
+<button data-cmd="fpaste">서식 붙여넣기<kbd>Ctrl+Alt+V</kbd></button>
+<button data-cmd="fpaint">서식 칠하기</button>
+<hr>
 <button data-cmd="all">모두 선택<kbd>Ctrl+A</kbd></button>
+<button data-cmd="linked">이어진 객체 모두 선택<kbd>Ctrl+클릭</kbd></button>
+<button data-cmd="find">찾기<kbd>Ctrl+F</kbd></button>
+<hr>
 <button data-cmd="link">선택한 객체 연결·끊기<kbd>Space</kbd></button>
 <button data-cmd="group">그룹 묶기<kbd>Ctrl+G</kbd></button>
 <button data-cmd="ungroup">그룹 풀기<kbd>Ctrl+Shift+G</kbd></button>
+<button data-cmd="frame">영역 만들기</button>
+<hr>
 <button data-cmd="fold">가지 접기·펼치기<kbd>Ctrl+/</kbd></button>
 <button data-cmd="pin">고정·고정 풀기<kbd>F3</kbd></button>
-<button data-cmd="frame">영역 만들기</button>
-<button data-cmd="del">삭제<kbd>Delete</kbd></button>
-<hr>
-<button data-cmd="find">찾기<kbd>Ctrl+F</kbd></button>
 </div></div>
 <div class="pop"><button id="bArr" class="mb" aria-expanded="false" aria-controls="arr">정렬</button>
 <div id="arr" class="menu" hidden>
@@ -124,26 +135,36 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 <div class="mrow"><button data-arr="tree" title="연결을 따라 오른쪽으로 뻗는 트리로 배치">트리</button><button data-arr="radial" title="연결을 따라 사방으로 퍼지게 배치">방사형</button><button data-arr="level" title="계층 숫자가 높은 것부터 위에서 아래로 줄 세우기">계층 기준</button></div>
 <h3>형제 순서<small>자동 정렬 때 같은 줄 안의 순서</small></h3>
 <div class="mrow"><button data-sort="pos" title="트리·방사형은 지금 놓인 순서, 계층 기준은 선이 덜 엇갈리는 순서">자동</button><button data-sort="text">가나다</button><button data-sort="lv" title="계층 숫자가 높은 순">계층순</button><button data-sort="made">만든 순</button></div>
+<h3>맞춤<small>고른 객체 2개 이상</small></h3>
+<div class="mrow"><button data-al="left">좌측</button><button data-al="vc" title="세로 중심선에 맞추기">세로중앙</button><button data-al="right">우측</button></div>
+<div class="mrow"><button data-al="top">상단</button><button data-al="hc" title="가로 중심선에 맞추기">가로중앙</button><button data-al="bottom">하단</button></div>
+<h3>간격<small>3개 이상</small></h3>
+<div class="mrow"><button data-al="dx">가로 간격 같게</button><button data-al="dy">세로 간격 같게</button></div>
+<h3>위치 반전<small>모양은 그대로</small></h3>
+<div class="mrow"><button data-al="fx" title="고른 객체들의 자리를 좌우로 뒤집기">좌우</button><button data-al="fy" title="고른 객체들의 자리를 위아래로 뒤집기">상하</button><button data-al="fxy" title="고른 객체들의 자리를 상하좌우로 뒤집기">상하좌우</button></div>
+<label class="ck" style="margin-top:12px"><input type="checkbox" id="cSnap">격자에 붙이기</label>
 </div>
 </div>
 <div class="pop"><button class="mb" aria-expanded="false" aria-controls="mView">보기</button>
 <div id="mView" class="menu list" hidden>
+<button data-cmd="fit">전체 보기</button>
+<button data-cmd="focus">집중 보기 (고른 객체 주변만)<kbd>F4</kbd></button>
+<hr>
 <label class="ck"><input type="checkbox" id="cLv">계층 숫자 보기</label>
 <label class="ck"><input type="checkbox" id="cDeg">연결 많은 객체 크게</label>
-<label class="ck"><input type="checkbox" id="cSnap">격자에 붙이기</label>
 <label class="ck"><input type="checkbox" id="cMini" checked>미니맵</label>
+<label class="ck"><input type="checkbox" id="cFab" checked>플로팅 버튼 (풍선)</label>
 <label class="ck"><input type="checkbox" id="cPanel" checked>속성 패널</label>
 <hr>
-<button data-cmd="fit">전체 보기</button>
 <button data-cmd="float">플로팅 켜기·끄기</button>
-<button data-cmd="focus">집중 보기 (고른 객체 주변만)<kbd>F4</kbd></button>
 <button data-cmd="present">발표 모드</button>
+<hr>
 <button data-cmd="help">단축키 보기<kbd>?</kbd></button>
+<button data-cmd="guide">시작하기 보드 열기</button>
+<button data-cmd="example">예시 보드 열기</button>
 <hr class="site" hidden>
 <button class="site" id="siteGuide" hidden>사용법 가이드 (새 탭)</button>
 <button class="site" id="siteHome" hidden>EASTSEA 웹 도구 모음 (새 탭)</button>
-<button data-cmd="guide">시작하기 보드 열기</button>
-<button data-cmd="example">예시 보드 열기</button>
 </div></div>
 </nav>
 <span class="sep"></span>
@@ -177,6 +198,7 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 <style>
 #stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:crosshair;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:24px 24px;outline:none}
 #stage.pan{cursor:grabbing}
+#stage.paint,#stage.paint .nd,#stage.paint .hit{cursor:copy}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 #edges .hit{stroke:transparent;stroke-width:16;fill:none;pointer-events:stroke;cursor:pointer}
@@ -252,13 +274,23 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .nd.im .tx:empty:not([contenteditable])::before{content:none}
 .nd.im .tx:empty:not([contenteditable]){min-height:0}
 .nd.hit{outline:3px solid #fab005;outline-offset:3px}
-.elab{position:absolute;transform:translate(-50%,-50%);user-select:none;-webkit-user-select:none;background:var(--bg);color:var(--lc,var(--edge));font:500 13px/18px var(--f);padding:1px 8px;border-radius:7px;white-space:pre;cursor:pointer;border:1px solid color-mix(in srgb,var(--lc,var(--edge)) 40%,transparent);z-index:1}
+.elab{position:absolute;transform:translate(-50%,-50%);user-select:none;-webkit-user-select:none;background:var(--bg);color:var(--lc,var(--edge));font:500 13px/18px var(--f);padding:1px 8px;border-radius:7px;white-space:pre;text-align:center;cursor:pointer;border:1px solid color-mix(in srgb,var(--lc,var(--edge)) 40%,transparent);z-index:1}
 .elab.on{color:var(--acc);border-color:var(--acc)}
 .elab[contenteditable]{cursor:text;outline:2px solid var(--acc);min-width:48px;z-index:4;user-select:text;-webkit-user-select:text}
 .elab:empty::before{content:"관계 이름";color:var(--mute)}
 #mini{position:absolute;right:12px;bottom:12px;width:200px;height:130px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgb(0 0 0/.1);cursor:pointer;z-index:6;touch-action:none}
-#mini[hidden]{display:none}
+#mini[hidden],#fabFloat[hidden]{display:none}
 @media(max-width:600px){#mini{width:140px;height:92px}}
+#fabFloat{position:absolute;left:14px;bottom:14px;z-index:6;width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgb(0 0 0/.16);cursor:pointer;transition:background .2s,box-shadow .2s,transform .15s}
+#fabFloat:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgb(0 0 0/.2)}
+#fabFloat:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#fabFloat .bl{fill:color-mix(in srgb,var(--acc) 22%,var(--card));stroke:var(--acc);stroke-width:1.6}
+#fabFloat .hl{stroke:var(--card)}#fabFloat .st{stroke:var(--mute)}
+#fabFloat[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+#fabFloat[aria-pressed=true] .bl{fill:#fff;stroke:#fff}#fabFloat[aria-pressed=true] .hl{stroke:var(--acc)}#fabFloat[aria-pressed=true] .st{stroke:#fff}
+#fabFloat[aria-pressed=true] svg{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(1px) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){#fabFloat[aria-pressed=true] svg{animation:none}}
 #band{position:absolute;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);pointer-events:none;display:none}
 #focBar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 4px 14px rgb(0 0 0/.12);font-size:13px;white-space:nowrap;max-width:calc(100% - 20px)}
 #focBar[hidden]{display:none}
@@ -311,6 +343,7 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 #panel .sws{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;justify-items:center;margin-top:2px}
 #panel .cap{font-size:12px;color:var(--mute);margin:8px 0 4px}
 #panel .sw{width:22px!important;min-width:22px!important;height:22px!important;min-height:22px!important}
+#elIn{min-height:36px;resize:none;overflow:hidden;font-size:16px!important;line-height:1.4!important;padding:7px 10px!important}
 #panel textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:15px/1.5 var(--f);background:var(--bg);color:var(--ink);resize:vertical}
 #panel input[type=text]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:16px var(--f);background:var(--bg);color:var(--ink)}
 #panel button[aria-pressed=true] svg{stroke:var(--bg)}
@@ -344,6 +377,7 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <div id="world"><svg id="edges"></svg><div id="labs"></div><div id="nodes"></div><div id="hands"></div></div>
 <div id="band"></div>
 <canvas id="mini" aria-label="미니맵: 눌러서 그 위치로 이동" role="img"></canvas>
+<button id="fabFloat" aria-pressed="false" title="플로팅 켜기·끄기" aria-label="플로팅 켜기·끄기"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path class="bl" d="M13 2C7.5 2 3.5 6.2 3.5 11.4c0 5.8 4.6 10.3 8.3 11.4l-1.3 2.2h5l-1.3-2.2c3.7-1.1 8.3-5.6 8.3-11.4C22.5 6.2 18.5 2 13 2z"/><path class="hl" d="M8.4 8.8c.8-2 2.4-3.3 4.3-3.6" fill="none" stroke-width="1.8" stroke-linecap="round"/><path class="st" d="M13 25c-1.6 1.2 1.6 2.2 0 3.6" fill="none" stroke-width="1.3" stroke-linecap="round"/></svg></button>
 <div id="hint">빈 곳을 더블클릭해 첫 아이디어를 적어 보세요</div>
 <div id="focBar" hidden role="group" aria-label="집중 보기"><b>집중 보기</b><span id="focWhat"></span><span class="fseg" role="group" aria-label="몇 단계까지"><button data-fd="1" title="바로 이어진 것까지">1단계</button><button data-fd="2" title="두 단계까지">2단계</button><button data-fd="3" title="세 단계까지">3단계</button></span><button id="focOff" title="집중 보기 끄기 (Esc)">끄기</button></div>
 </div>
@@ -393,12 +427,14 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <div class="g3"><button data-irt="auto" title="보드 설정(곡선/직선)을 따름">보드 기본</button><button data-irt="curve" title="부드러운 곡선">곡선</button><button data-irt="straight" title="직선">직선</button></div>
 <p class="note">고른 색·종류·화살표는 다음에 만드는 선에도 그대로 쓰입니다.</p>
 </div>
+<h3>서식 복사<small>Ctrl+Alt+C · V</small></h3>
+<div class="g2"><button data-fcopy title="이 객체의 서식(색·모양·테두리·그림자·글자)을 복사합니다 (Ctrl+Alt+C)">서식 복사</button><button data-fpaint title="복사한 서식을 누르는 객체에 칠합니다. 다시 누르거나 Esc로 끝 (붙여넣기: Ctrl+Alt+V)">서식 칠하기</button></div>
 <div class="g2 acts"><button id="bLink" title="선택한 객체 연결·끊기 (Space)">연결</button><button id="bDel" class="dang" title="삭제 (Delete)">삭제</button></div>
 </section>
 <section id="pEdge" hidden>
 <h2 id="pEdgeT">선</h2>
 <div id="elWrap"><h3>관계 이름<small>선 더블클릭으로도</small></h3>
-<input id="elIn" type="text" maxlength="120" placeholder="예: 원인, 포함" autocomplete="off"></div>
+<textarea id="elIn" rows="1" maxlength="120" placeholder="예: 원인, 포함 (Shift+Enter로 줄 바꿈)" autocomplete="off"></textarea></div>
 <h3>선 색</h3>
 <div class="sws"><button class="sw none" data-elc="auto" title="자동: 이어진 객체의 색을 따라갑니다" aria-label="자동 (객체 색)"></button><button class="sw" data-elc="0" style="background:#e8590c" title="주황" aria-label="주황"></button><button class="sw" data-elc="1" style="background:#1c7ed6" title="파랑" aria-label="파랑"></button><button class="sw" data-elc="2" style="background:#2f9e44" title="초록" aria-label="초록"></button><button class="sw" data-elc="3" style="background:#ae3ec9" title="보라" aria-label="보라"></button><button class="sw" data-elc="4" style="background:#d6336c" title="분홍" aria-label="분홍"></button><button class="sw" data-elc="5" style="background:#0c8599" title="청록" aria-label="청록"></button><button class="sw" data-elc="6" style="background:#f08c00" title="노랑" aria-label="노랑"></button><button class="sw" data-elc="7" style="background:#5f3dc4" title="남색" aria-label="남색"></button><button class="sw" data-elc="-1" style="background:var(--edge)" title="회색" aria-label="회색"></button></div>
 <h3>선 종류</h3>
@@ -410,6 +446,8 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <h3>연결 위치</h3>
 <p class="note">선을 하나 고르면 양끝 객체에 나타나는 점을 눌러 바꿉니다.</p>
 <button id="bAnc" class="wide" title="연결 위치 고정을 풀고 자동으로 정하기">연결점 자동</button>
+<h3>서식 복사<small>Ctrl+Alt+C · V</small></h3>
+<div class="g2"><button data-fcopy title="이 선의 서식(색·종류·화살표·모양)을 복사합니다 (Ctrl+Alt+C)">서식 복사</button><button data-fpaint title="복사한 서식을 누르는 선에 칠합니다. 다시 누르거나 Esc로 끝 (붙여넣기: Ctrl+Alt+V)">서식 칠하기</button></div>
 <div class="g2 acts"><span></span><button data-cmd="del" class="dang">삭제</button></div>
 </section>
 <section id="pBoard">
@@ -538,7 +576,7 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 @media(max-width:700px){#pvHint{display:none}}
 #pvPos{font:600 14px var(--f);min-width:58px;text-align:center}
 #pvTitle{font-size:14px;color:var(--mute);max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.presenting header,body.presenting #tabs,body.presenting #panel,body.presenting footer,body.presenting #mini{display:none!important}
+body.presenting header,body.presenting #tabs,body.presenting #panel,body.presenting footer,body.presenting #mini,body.presenting #fabFloat{display:none!important}
 body.presenting #stage{cursor:default}
 body.presenting.pstep .nd:not(.pf){opacity:.22}
 body.presenting.pstep #edges,body.presenting.pstep #labs{opacity:.35}
@@ -583,6 +621,7 @@ body.presenting .nd.pc{box-shadow:0 0 0 4px var(--acc),0 10px 30px rgb(0 0 0/.2)
 </table></section>
 <section><h3>복사와 되돌리기</h3><table>
 <tr><th>Ctrl+C · X · V</th><td>복사 · 잘라내기 · 붙여넣기</td></tr>
+<tr><th>Ctrl+Alt+C · V</th><td>서식 복사 · 서식 붙여넣기 (객체·선 모두. 속성 패널의 [서식 칠하기]로 눌러서 칠하기, Esc로 끝)</td></tr>
 <tr><th>Ctrl+Z · Ctrl+Y</th><td>실행 취소 · 다시 실행</td></tr>
 </table></section>
 <section><h3>화면 보기</h3><table>
@@ -1092,7 +1131,7 @@ function ui(){
 	{const es=S.edges.filter(e=>selE.has(e.id)),v=es.length&&es.every(e=>(e.rt||'auto')===(es[0].rt||'auto'))?es[0].rt||'auto':null;
 	$$('[data-ert]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ert===v));
 }
-	if(nE===1&&document.activeElement!==$('#elIn')){const e1=S.edges.find(e=>selE.has(e.id));$('#elIn').value=e1?.label||''}
+	if(nE===1&&document.activeElement!==$('#elIn')){const e1=S.edges.find(e=>selE.has(e.id));$('#elIn').value=e1?.label||'';requestAnimationFrame(()=>elFit())}
 	if(cur&&document.activeElement!==$('#bnIn'))$('#bnIn').value=cur.name;
 	const pr=(sel,v)=>$$(sel).forEach(b=>b.setAttribute('aria-pressed',!dis&&b.dataset[sel.slice(6,-1)]===v));
 	pr('[data-sh]',one('sh')||(ns.length&&ns.every(n=>!n.sh)?'round':null));pr('[data-bs]',one('bs')||(ns.length&&ns.every(n=>!n.bs)?'solid':null));
@@ -1360,6 +1399,35 @@ function level(d){
 	S.nodes.forEach(n=>{if(selN.has(n.id))n.lv=clamp((n.lv||0)+d)});
 	changed();
 	if(!showLv)status('계층을 바꿨습니다. 숫자는 계층 보기를 켜면 보입니다');
+}
+/* ---------- format painter: copy one object's or line's look and put it on others ---------- */
+const NFMT=['c','sh','bs','shd','tb','ti','tu','tst','fs','ta','tc'],EFMT=['style','arrow','rt','lc'];
+let fmt=null,paint=false;
+function fmtSrc(){
+	const ids=order.filter(i=>selN.has(i)),n=get(ids[ids.length-1]||[...selN][0]);
+	if(n&&!n.fr)return{k:'n',v:Object.fromEntries(NFMT.filter(p=>n[p]!==undefined).map(p=>[p,n[p]])),name:'객체'};
+	const e=S.edges.find(x=>selE.has(x.id));
+	if(e)return{k:'e',v:Object.fromEntries(EFMT.filter(p=>e[p]!==undefined).map(p=>[p,e[p]])),name:'선'};
+	return null;
+}
+function fmtCopy(){const f=fmtSrc();if(!f){status('서식을 복사할 객체나 선을 하나 고르세요');return false}fmt=f;status(`${f.name} 서식을 복사했습니다 · Ctrl+Alt+V로 붙여넣거나 [서식 칠하기]로 눌러서 칠하세요`);return true}
+function fmtApply(nodeIds,edgeIds){
+	if(!fmt){status('먼저 서식을 복사하세요 (Ctrl+Alt+C)');return}
+	if(fmt.k==='n'){
+		const ns=S.nodes.filter(n=>nodeIds.has(n.id)&&!n.fr);if(!ns.length){status('객체 서식은 객체에만 칠할 수 있습니다');return}
+		commit();ns.forEach(n=>{const bf={};RPROPS.forEach(P=>bf[P]=n[P]);NFMT.forEach(p=>{if(fmt.v[p]===undefined)delete n[p];else n[p]=fmt.v[p]});unrule(n,bf)});
+		changed();status(`객체 ${ns.length}개에 서식을 칠했습니다`);
+	}else{
+		const es=S.edges.filter(e=>edgeIds.has(e.id));if(!es.length){status('선 서식은 선에만 칠할 수 있습니다');return}
+		commit();es.forEach(e=>EFMT.forEach(p=>{if(fmt.v[p]===undefined)delete e[p];else e[p]=fmt.v[p]}));
+		changed();status(`선 ${es.length}개에 서식을 칠했습니다`);
+	}
+}
+function fmtPaint(on){
+	if(on&&!fmt&&!fmtCopy())on=false;
+	if(on&&!paint&&fmtSrc())fmtCopy();
+	paint=!!on;stage.classList.toggle('paint',paint);$$('[data-fpaint]').forEach(b=>b.setAttribute('aria-pressed',paint));
+	if(paint)status(`서식 칠하기: 칠할 ${fmt.k==='n'?'객체':'선'}를 누르세요 · 빈 곳을 누르거나 Esc로 끝`);
 }
 function setEdge(k,v){
 	const put=o=>{if(v===undefined)delete o[k];else o[k]=v};
@@ -1647,7 +1715,7 @@ function simStart(){
 	/* each object remembers where it was when floating began and is pulled back there softly,
 	   so floating tidies the board you arranged instead of squeezing it into a new shape */
 	sim.home=new Map(VIS().map(n=>{const b=box(n);return[n.id,[b.cx,b.cy]]}));
-	$('#bFloat').setAttribute('aria-pressed','true');heat(1);
+	$('#bFloat').setAttribute('aria-pressed','true');$('#fabFloat').setAttribute('aria-pressed','true');heat(1);
 	status(sim.all?'객체들이 서로 밀고 당기며 자리를 잡습니다':`선택한 ${sim.mv.size}개와 새로 만드는 객체만 움직입니다`);
 }
 /* everything moves in whole-board mode; with a selection, the selected ones plus anything made after floating was turned on */
@@ -1655,7 +1723,7 @@ const canMove=id=>!!sim&&!pinned.has(id)&&!get(id)?.pin&&(sim.all||sim.mv.has(id
 function simStop(){
 	pinned.clear();
 	if(!sim)return;const wasFloat=!sim.hl;cancelAnimationFrame(sim.raf);sim=null;
-	$('#bFloat').setAttribute('aria-pressed','false');
+	$('#bFloat').setAttribute('aria-pressed','false');$('#fabFloat').setAttribute('aria-pressed','false');
 	S.nodes.forEach(n=>{n.x=sn(n.x);n.y=sn(n.y)});
 	if(wasFloat)laySave('플로팅 후','after');/* the result of floating, kept next to "플로팅 전" */
 	changed();
@@ -1827,6 +1895,7 @@ stage.addEventListener('pointerdown',e=>{
 	try{stage.setPointerCapture(e.pointerId)}catch(_){}
 	if(e.target.closest('#mini'))return;
 	const hit=e.target.closest('.hit,.elab'),nd=e.target.closest('.nd');
+	if(paint&&e.button===0){e.preventDefault();pd=null;if(nd)fmtApply(new Set([nd.dataset.id]),new Set());else if(hit)fmtApply(new Set(),new Set([hit.dataset.e]));else fmtPaint(false);return}
 	/* double-click on an object edits it; tracked here because a re-render can swap the element between the two clicks */
 	const prev=lastDown,now=Date.now();lastDown=add?{id:null,t:0}:{id:nd?nd.dataset.id:hit?'e:'+hit.dataset.e:null,t:now};
 	if(hit&&!add&&e.button===0&&prev.id==='e:'+hit.dataset.e&&now-prev.t<450){e.preventDefault();const id=hit.dataset.e;selN.clear();order=[];selE=new Set([id]);render();setTimeout(()=>editLabel(id),0);pd=null;lastDown={id:null,t:0};return}
@@ -1959,7 +2028,9 @@ addEventListener('keydown',e=>{
 	if(editing||labEdit||pres||$('#io').classList.contains('on')||$('#cfm').classList.contains('on')||$('#help').classList.contains('on')||$('#ol').classList.contains('on'))return;
 	if(e.target.matches('input[type=text],input[type=search],textarea'))return;
 	const c=e.ctrlKey||e.metaKey,k=e.key;
-	if(c&&!e.shiftKey&&/^[biu]$/i.test(k)&&selN.size){e.preventDefault();toggleF({b:'tb',i:'ti',u:'tu'}[k.toLowerCase()]);return}
+	if(c&&!e.shiftKey&&!e.altKey&&/^[biu]$/i.test(k)&&selN.size){e.preventDefault();toggleF({b:'tb',i:'ti',u:'tu'}[k.toLowerCase()]);return}
+	if(c&&e.altKey&&!e.shiftKey&&(e.code==='KeyC'||e.code==='KeyV')){e.preventDefault();if(e.code==='KeyC')fmtCopy();else fmtApply(new Set(selN),new Set(selE));return}
+	if(paint&&k==='Escape'){e.preventDefault();fmtPaint(false);return}
 	if(k==='?'&&!c){e.preventDefault();openHelp();return}
 	if(c&&/^g$/i.test(k)){e.preventDefault();setGroup(!e.shiftKey);return}
 	if(c&&k==='/'){e.preventDefault();CMD.fold();return}
@@ -2023,6 +2094,8 @@ function pasteClip(o){
 }
 
 /* ---------- relation labels on lines ---------- */
+/* relation names may span lines (Shift+Enter); trim each line, drop empty ones, at most 120 characters */
+const labClean=t=>String(t||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).join('\n').slice(0,120);
 function editLabel(id){
 	const e=S.edges.find(x=>x.id===id),m=lastMid.get(id);if(!e||!m)return;
 	let el=$(`#labs .elab[data-e="${id}"]`);
@@ -2034,7 +2107,7 @@ function editLabel(id){
 	let done=false;
 	const fin=keep=>{
 		if(done)return;done=true;labEdit=null;
-		const t=el.innerText.replace(/\n+$/,'').trim().slice(0,120);
+		const t=labClean(el.innerText);
 		if(keep&&t!==(e.label||'')){commit();if(t)e.label=t;else delete e.label}
 		changed();
 	};
@@ -2059,6 +2132,8 @@ $('#q').addEventListener('keydown',e=>{
 /* ---------- minimap ---------- */
 let miniQ=false,miniT=null;
 try{if(localStorage.getItem('ideaboard.mini')==='0'){$('#cMini').checked=false;$('#mini').hidden=true}}catch(_){}
+try{if(localStorage.getItem('ideaboard.fab')==='0'){$('#cFab').checked=false;$('#fabFloat').hidden=true}}catch(_){}
+$('#cFab').addEventListener('change',e=>{$('#fabFloat').hidden=!e.target.checked;try{localStorage.setItem('ideaboard.fab',e.target.checked?'1':'0')}catch(_){}});
 $('#cMini').addEventListener('change',e=>{$('#mini').hidden=!e.target.checked;try{localStorage.setItem('ideaboard.mini',e.target.checked?'1':'0')}catch(_){}mini()});
 function mini(){if(miniQ)return;miniQ=true;requestAnimationFrame(()=>{miniQ=false;drawMini()})}
 function drawMini(){
@@ -2112,6 +2187,7 @@ function prune(){
 /* ---------- toolbar ---------- */
 const on=(s,f)=>$(s).addEventListener('click',f);
 on('#bUndo',undo);on('#bRedo',redo);on('#bLink',connect);on('#bDel',del);
+$$('[data-fcopy]').forEach(b=>b.addEventListener('click',()=>fmtCopy()));$$('[data-fpaint]').forEach(b=>b.addEventListener('click',()=>fmtPaint(!paint)));
 on('#bUp',()=>level(1));on('#bDn',()=>level(-1));
 $('#cLv').addEventListener('change',e=>{showLv=e.target.checked;changed()});
 $('#cDeg').addEventListener('change',e=>{degz=e.target.checked;changed();status(degz?'선이 많이 모인 객체일수록 글자를 크게 보여 줍니다 (보기만 바뀝니다)':'객체 크기를 원래대로 보여 줍니다')});
@@ -2122,6 +2198,14 @@ $$('[data-iar]').forEach(b=>b.addEventListener('click',()=>{const e=inEdge();if(
 $$('[data-irt]').forEach(b=>b.addEventListener('click',()=>{const e=inEdge();if(!e)return;commit();if(b.dataset.irt==='auto')delete e.rt;else e.rt=b.dataset.irt;changed()}));
 $$('[data-arrow]').forEach(b=>b.addEventListener('click',()=>setEdge('arrow',b.dataset.arrow)));
 $$('.mb').forEach(b=>b.addEventListener('click',()=>openMenu(b)));
+/* Edit menu: grey out what does not apply to the current selection */
+$('[aria-controls=mEdit]').addEventListener('click',()=>{
+	const n=S.nodes.filter(x=>selN.has(x.id)),nf=n.filter(x=>!x.fr).length,any=n.length>0,anyE=selE.size>0,D=(c,off)=>{const b=$(`#mEdit [data-cmd=${c}]`);if(b)b.disabled=off};
+	D('undo',!hist.length);D('redo',!fut.length);
+	['cut','copy','dup'].forEach(c=>D(c,!any));D('del',!any&&!anyE);
+	D('fcopy',!nf&&!anyE);D('fpaste',!fmt||(fmt.k==='n'?!nf:!anyE));D('fpaint',!fmt&&!nf&&!anyE);
+	D('linked',!nf);D('link',n.length<2);D('group',nf<2);D('ungroup',!n.some(x=>x.grp));D('fold',n.length!==1||!!n[0].fr);D('pin',!nf);
+},true);
 $$('.menu.list').forEach(m=>m.addEventListener('click',e=>{if(e.target.closest('button'))closeMenus()}));
 /* commands shared by menus and panel buttons */
 const saveMsg=r=>r===true?'저장했습니다':r==='declined'?'저장을 취소했습니다':'파일로 저장하지 못했습니다';
@@ -2223,13 +2307,13 @@ function toMarkdown(){
 	const line=(id,d)=>{
 		const n=get(id),p=ST.par.get(id),lb=p?lab.get(key(p,id)):null;
 		let t=(n.chk!==undefined?(n.chk?'[x] ':'[ ] '):'')+(n.tb?`**${one(n.text)}**`:one(n.text||'(이미지)'));
-		if(lb)t+=` _(${lb})_`;if(n.url)t+=` — [링크](${n.url})`;
+		if(lb)t+=` _(${one(lb)})_`;if(n.url)t+=` — [링크](${n.url})`;
 		L.push('  '.repeat(d)+'- '+t);
 		if(n.memo)n.memo.split('\n').forEach(m=>L.push('  '.repeat(d+1)+'> '+m));
 	};
 	ST.order.forEach(([id,d])=>line(id,d));
 	const ar=e=>e.arrow==='end'?'→':e.arrow==='start'?'←':e.arrow==='both'?'↔':'—';
-	if(extra.length){L.push('','## 추가 연결','');extra.forEach(e=>L.push(`- ${one(get(e.a).text)} ${ar(e)} ${one(get(e.b).text)}${e.label?` _(${e.label})_`:''}`))}
+	if(extra.length){L.push('','## 추가 연결','');extra.forEach(e=>L.push(`- ${one(get(e.a).text)} ${ar(e)} ${one(get(e.b).text)}${e.label?` _(${one(e.label)})_`:''}`))}
 	if(frames.length){L.push('','## 영역','');frames.forEach(f=>L.push(`- ${one(f.text)}: `+inFrame(f).map(n=>one(n.text)).join(', ')))}
 	return L.join('\n')+'\n';
 }
@@ -2309,6 +2393,11 @@ document.addEventListener('fullscreenchange',()=>{if(pres&&!document.fullscreenE
 stage.addEventListener('pointerdown',e=>{if(!pres)return;e.stopImmediatePropagation();e.preventDefault();if(e.button===0)presGo(pres.i+1)},true);
 Object.assign(CMD,{outline:openOutline,present:presStart});
 
+Object.assign(CMD,{
+	cut:()=>{if(!selN.size){status('잘라 낼 객체를 먼저 고르세요');return}ctxCopy(true)},copy:()=>{if(!selN.size){status('복사할 객체를 먼저 고르세요');return}ctxCopy(false)},paste:()=>ctxPaste(),
+	dup:()=>{const d=clipData();if(!d){status('복제할 객체를 먼저 고르세요');return}clipK=0;pasteClip(d)},
+	fcopy:()=>fmtCopy(),fpaste:()=>fmtApply(new Set(selN),new Set(selE)),fpaint:()=>fmtPaint(!paint),
+	linked:()=>{const ids=selNodes().filter(n=>!n.fr).map(n=>n.id);if(!ids.length){status('먼저 객체를 고르세요');return}selLinked(ids,false)}});
 Object.assign(CMD,{frame:makeFrame,group:()=>setGroup(true),ungroup:()=>setGroup(false),fold:()=>{const one=selN.size===1&&[...selN][0];if(one)toggleFold(one)},pin:togglePin});
 $$('[data-cmd]').forEach(b=>b.addEventListener('click',()=>CMD[b.dataset.cmd]?.()));
 $$('[data-elc]').forEach(b=>b.addEventListener('click',()=>setEdge('lc',b.dataset.elc==='auto'?undefined:+b.dataset.elc)));
@@ -2342,13 +2431,14 @@ on('#pClose',()=>setPanel(false));
 $('#q').addEventListener('blur',()=>{if(!$('#q').value)document.body.classList.remove('qon')});
 on('#bPanel',()=>setPanel($('#panel').hidden));
 $('#cPanel').addEventListener('change',e=>setPanel(e.target.checked));
+const elFit=()=>{const t=$('#elIn');t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};$('#elIn').addEventListener('input',elFit);
 $('#elIn').addEventListener('change',()=>{
 	const e=S.edges.find(x=>selE.has(x.id));if(!e||selE.size!==1)return;
-	const t=$('#elIn').value.trim().slice(0,120);if(t===(e.label||''))return;
+	const t=labClean($('#elIn').value);if(t===(e.label||''))return;
 	commit();if(t)e.label=t;else delete e.label;changed();
 });
 $('#bnIn').addEventListener('change',()=>{const v=$('#bnIn').value.trim();if(v&&cur&&v!==cur.name){cur.name=v.slice(0,60);cur.upd=Date.now();renderTabs();persist();queue(cur.id)}});
-for(const id of['#elIn','#bnIn'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.blur();stage.focus({preventScroll:true})}else if(e.key==='Escape'){e.target.blur();stage.focus({preventScroll:true})}});
+for(const id of['#elIn','#bnIn'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing&&!(e.shiftKey&&id==='#elIn')){e.preventDefault();e.target.blur();stage.focus({preventScroll:true})}else if(e.key==='Escape'){e.target.blur();stage.focus({preventScroll:true})}});
 /* after a click on a toolbar or panel button, keys go back to the board */
 document.addEventListener('click',e=>{if(!editing&&!labEdit&&e.target.closest('header button,#panel button,.menu button'))stage.focus({preventScroll:true})});
 function paintSel(c,deep){
@@ -2375,7 +2465,8 @@ on('#bBranch',()=>{
 	changed();status(one?`'${one.text.split('\n')[0]}'에서 뻗은 가지마다 색을 나눴습니다`:'묶음마다 가지별로 색을 나눴습니다');
 });
 on('#bAnc',()=>{commit();S.edges.forEach(e=>{if(selE.has(e.id)){delete e.pa;delete e.pb}});changed()});
-on('#bFloat',()=>sim?simStop():simStart());
+on('#bFloat',()=>sim?simStop():simStart());on('#fabFloat',()=>$('#bFloat').click());
+for(const t of['pointerdown','dblclick','contextmenu'])$('#fabFloat').addEventListener(t,e=>e.stopPropagation());
 document.addEventListener('pointerdown',e=>{$$('.menu').forEach(m=>{if(!m.hidden&&!m.parentElement.contains(e.target)){m.hidden=true;m.parentElement.querySelector('button').setAttribute('aria-expanded','false')}})},true);
 function setSty(fn){if(!selN.size)return;commit();S.nodes.forEach(n=>{if(selN.has(n.id)){const bf={};RPROPS.forEach(P=>bf[P]=n[P]);fn(n);unrule(n,bf)}});changed()}
 const selNodes=()=>S.nodes.filter(n=>selN.has(n.id));
@@ -2424,6 +2515,7 @@ function openCtx(cx,cy,t){
 		it(foc?'집중 보기 끄기':'이 주변만 보기 (집중 보기)',()=>focToggle(),'F4');
 		hr();
 		it('잘라내기',()=>ctxCopy(true),'Ctrl+X');it('복사',()=>ctxCopy(false),'Ctrl+C');it('붙여넣기',()=>ctxPaste(),'Ctrl+V');it('복제',()=>{const d=clipData();if(d){clipK=0;pasteClip(d)}},'');
+		if(nf.length){hr();it('서식 복사',()=>fmtCopy(),'Ctrl+Alt+C');it('서식 붙여넣기',()=>fmtApply(new Set(selN),new Set()),'Ctrl+Alt+V',!fmt||fmt.k!=='n');it('서식 칠하기',()=>fmtPaint(true))}
 		if(nf.length){hr();E.push({sw:1})}
 		hr();
 		if(one&&!one.fr){const has=(ST.down.get(one.id)||[]).length||one.fold;if(has)it(one.fold?'가지 펼치기':'가지 접기',()=>toggleFold(one.id),'Ctrl+/')}
@@ -2443,6 +2535,7 @@ function openCtx(cx,cy,t){
 		it('화살표 없음',()=>setEdge('arrow','none'));it('끝에 화살표 →',()=>setEdge('arrow','end'));it('시작에 화살표 ←',()=>setEdge('arrow','start'));it('양쪽 화살표 ↔',()=>setEdge('arrow','both'));
 		hr();
 		it('곡선',()=>ctxRt('curve'));it('직선',()=>ctxRt('straight'));it('보드 기본 모양',()=>ctxRt('auto'));
+		hr();it('서식 복사',()=>fmtCopy(),'Ctrl+Alt+C');it('서식 붙여넣기',()=>fmtApply(new Set(),new Set(selE)),'Ctrl+Alt+V',!fmt||fmt.k!=='e');it('서식 칠하기',()=>fmtPaint(true));
 		hr();it('삭제',()=>del(),'Delete');
 	}else{
 		const at=ctxAt;
@@ -2555,7 +2648,7 @@ function valid(o){return o&&Array.isArray(o.nodes)&&Array.isArray(o.edges)&&o.no
 function clean(o){
 	const ids=new Set(o.nodes.map(n=>n.id));
 	return{nodes:o.nodes.map(n=>({id:n.id,text:n.text,x:+n.x,y:+n.y,lv:clamp(Math.round(+n.lv||0)),...(+n.w>=46&&+n.w<=3000?{w:Math.round(+n.w)}:{}),...(+n.h>=20&&+n.h<=3000?{h:Math.round(+n.h)}:{}),...(typeof n.from==='string'?{from:n.from}:{}),...(hasC(n)?{c:n.c}:{}),...(n.rc&&hasC(n)?{rk:['c']}:{}),...(Array.isArray(n.rk)&&n.rk.length?{rk:n.rk.filter(P=>RPROPS.includes(P))}:{}),...(Array.isArray(n.ro)&&n.ro.length?{ro:n.ro.filter(P=>RPROPS.includes(P))}:{}),...(SHK.has(n.sh)?{sh:n.sh}:{}),...(BSK.has(n.bs)?{bs:n.bs}:{}),...(n.shd===true?{shd:true}:{}),...(n.tb===true?{tb:true}:{}),...(n.ti===true?{ti:true}:{}),...(n.tu===true?{tu:true}:{}),...(n.tst===true?{tst:true}:{}),...(FS[n.fs]?{fs:n.fs}:{}),...(n.ta==='c'||n.ta==='r'?{ta:n.ta}:{}),...(Number.isInteger(n.tc)&&n.tc>=0&&n.tc<8?{tc:n.tc}:{}),...(n.fr===true?{fr:true}:{}),...(typeof n.memo==='string'&&n.memo.trim()?{memo:n.memo.slice(0,5000)}:{}),...(typeof n.url==='string'&&/^https?:\/\/\S+$/i.test(n.url)?{url:n.url.slice(0,500)}:{}),...(typeof n.chk==='boolean'?{chk:n.chk}:{}),...(typeof n.img==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(n.img)?{img:n.img}:{}),...(typeof n.imgd==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(n.imgd)&&n.imgd.length<2e6?{imgd:n.imgd}:{}),...(n.fold===true?{fold:true}:{}),...(n.pin===true?{pin:true}:{}),...(typeof n.grp==='string'&&/^[\w-]{1,40}$/.test(n.grp)?{grp:n.grp}:{})})),
-		edges:o.edges.filter(e=>e&&ids.has(e.a)&&ids.has(e.b)).map(e=>({...(typeof e.label==='string'&&e.label.trim()?{label:e.label.slice(0,120)}:{}),id:typeof e.id==='string'?e.id:nid('e'),a:e.a,b:e.b,style:['solid','dashed','dotted'].includes(e.style)?e.style:'solid',arrow:['none','end','start','both'].includes(e.arrow)?e.arrow:'none',...(e.rt==='curve'||e.rt==='straight'?{rt:e.rt}:{}),...(Number.isInteger(e.lc)&&e.lc>=-1&&e.lc<8?{lc:e.lc}:{}),...(Number.isInteger(e.pa)&&e.pa>=0&&e.pa<8?{pa:e.pa}:{}),...(Number.isInteger(e.pb)&&e.pb>=0&&e.pb<8?{pb:e.pb}:{})})),
+		edges:o.edges.filter(e=>e&&ids.has(e.a)&&ids.has(e.b)).map(e=>({...(typeof e.label==='string'&&labClean(e.label)?{label:labClean(e.label)}:{}),id:typeof e.id==='string'?e.id:nid('e'),a:e.a,b:e.b,style:['solid','dashed','dotted'].includes(e.style)?e.style:'solid',arrow:['none','end','start','both'].includes(e.arrow)?e.arrow:'none',...(e.rt==='curve'||e.rt==='straight'?{rt:e.rt}:{}),...(Number.isInteger(e.lc)&&e.lc>=-1&&e.lc<8?{lc:e.lc}:{}),...(Number.isInteger(e.pa)&&e.pa>=0&&e.pa<8?{pa:e.pa}:{}),...(Number.isInteger(e.pb)&&e.pb>=0&&e.pb<8?{pb:e.pb}:{})})),
 		...(o.fl&&typeof o.fl==='object'?{fl:normFl(o.fl)}:{}),
 		...(Array.isArray(o.rules)?{rules:o.rules.filter(r=>r&&typeof r.q==='string').slice(0,10).map(r=>{const o={q:r.q.slice(0,60)};
 			if(Number.isInteger(r.c)&&r.c>=0&&r.c<8)o.c=r.c;if(Number.isInteger(r.tc)&&r.tc>=0&&r.tc<8)o.tc=r.tc;
@@ -2771,8 +2864,8 @@ function boardSVG(IM={}){
 	S.edges.forEach(e=>{
 		const m=lastMid.get(e.id);if(!e.label||!m)return;
 		const nb=NM.get(e.b),na=NM.get(e.a),ci=eCol(e,nb,na),col=ci>=0?PAL[ci]:T.edge;
-		ctx.font='500 13px "Noto Sans KR",sans-serif';const w=ctx.measureText(e.label).width+16;
-		o+=`<rect x="${m[0]-w/2}" y="${m[1]-10}" width="${w}" height="20" rx="7" fill="${T.bg}" stroke="${col}" stroke-opacity=".4"/><text x="${m[0]}" y="${m[1]+4.5}" text-anchor="middle" font-size="13" font-weight="500" fill="${col}">${X(e.label)}</text>`;
+		ctx.font='500 13px "Noto Sans KR",sans-serif';const ls=e.label.split('\n'),w=Math.max(...ls.map(l=>ctx.measureText(l).width))+16,h=ls.length*18+2;
+		o+=`<rect x="${m[0]-w/2}" y="${m[1]-h/2}" width="${w}" height="${h}" rx="7" fill="${T.bg}" stroke="${col}" stroke-opacity=".4"/><text x="${m[0]}" y="${m[1]-h/2+14.5}" text-anchor="middle" font-size="13" font-weight="500" fill="${col}">${ls.map((l,i)=>`<tspan x="${m[0]}"${i?' dy="18"':''}>${X(l)}</tspan>`).join('')}</text>`;
 	});
 	const mixW=(h,p)=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return'rgb('+v.map(x=>Math.round(x*p+255*(1-p))).join(',')+')'};
 	o=o.replace('</defs>','<filter id="sd" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-opacity=".2"/></filter></defs>');
