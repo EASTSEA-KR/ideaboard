@@ -544,42 +544,75 @@ body.presenting .nd.pc{box-shadow:0 0 0 4px var(--acc),0 10px 30px rgb(0 0 0/.2)
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="helpT">
 <div>
 <h2 id="helpT">단축키</h2>
-<table>
+<div class="hcols">
+<section><h3>만들기와 고치기</h3><table>
 <tr><th>빈 곳 더블클릭</th><td>새 객체</td></tr>
-<tr><th>Ctrl+Enter</th><td>연결된 새 객체 (Ctrl+Shift+Enter: 이전 객체로)</td></tr>
+<tr><th>Ctrl+Enter</th><td>이어진 새 객체 (Ctrl+Shift+Enter: 이전 객체로 돌아가기)</td></tr>
 <tr><th>Enter · F2 · 더블클릭</th><td>고치기 / 입력 끝 (Shift+Enter: 줄 바꿈)</td></tr>
-<tr><th>방향키</th><td>객체 사이 이동</td></tr>
-<tr><th>Ctrl+방향키</th><td>옮기기 10px (Ctrl+Shift: 1px)</td></tr>
+<tr><th>이미지 복사 후 Ctrl+V</th><td>이미지 객체 (파일을 끌어다 놓아도 됨)</td></tr>
+<tr><th>Delete</th><td>삭제</td></tr>
+</table></section>
+<section><h3>선택</h3><table>
+<tr><th>방향키</th><td>그 방향의 객체로 선택 이동</td></tr>
 <tr><th>Shift+클릭 · 빈 곳 끌기</th><td>여러 개 선택</td></tr>
+<tr><th>Ctrl+클릭</th><td>선으로 이어진 객체 모두 선택 (Ctrl+Shift+클릭: 지금 선택에 더하기, 그대로 끌면 함께 이동)</td></tr>
+<tr><th>Ctrl+A</th><td>모두 선택</td></tr>
+<tr><th>Esc</th><td>선택 풀기 (집중 보기 중이면 집중 보기 끄기)</td></tr>
+</table></section>
+<section><h3>선 잇기</h3><table>
 <tr><th>2개 선택 + Space</th><td>선으로 연결 (이미 연결돼 있으면 선 없애기)</td></tr>
 <tr><th>선 더블클릭</th><td>관계 이름</td></tr>
+</table></section>
+<section><h3>옮기기와 정리</h3><table>
+<tr><th>Ctrl+방향키</th><td>옮기기 10px (Ctrl+Shift: 1px)</td></tr>
 <tr><th>8방향 점 끌기</th><td>크기 조절 (Shift: 1px, 더블클릭: 내용에 맞추기)</td></tr>
-<tr><th>+ / −</th><td>계층 올리기·내리기</td></tr>
-<tr><th>Ctrl+B · I · U</th><td>굵게 · 기울임 · 밑줄</td></tr>
-<tr><th>Ctrl+C · X · V</th><td>복사 · 잘라내기 · 붙여넣기</td></tr>
-<tr><th>Ctrl+Z · Ctrl+Y</th><td>실행 취소 · 다시 실행</td></tr>
-<tr><th>Ctrl+F</th><td>찾기 (Enter: 다음)</td></tr>
-<tr><th>F4</th><td>집중 보기: 고른 객체(찾는 중이면 찾은 객체) 주변만 진하게 · Esc로 끄기</td></tr>
 <tr><th>Ctrl+G · Ctrl+Shift+G</th><td>그룹 묶기 · 풀기</td></tr>
 <tr><th>Ctrl+/</th><td>가지 접기 · 펼치기</td></tr>
 <tr><th>F3</th><td>고정 · 고정 풀기 (끌고 있는 중에도, 플로팅 중에도)</td></tr>
-<tr><th>이미지 복사 후 Ctrl+V</th><td>이미지 객체 (파일을 끌어다 놓아도 됨)</td></tr>
-<tr><th>빠른 메뉴</th><td>오른쪽 클릭 (메뉴 키·Shift+F10) · 오른쪽 버튼으로 끌면 화면 이동</td></tr><tr><th>발표 모드</th><td>방향키: 그 방향의 객체로 · Space/Enter: 다음 순서 · Backspace: 이전 순서 · Esc: 끝내기</td></tr>
-<tr><th>Delete</th><td>삭제</td></tr>
-<tr><th>오른쪽 버튼 끌기 · 휠</th><td>화면 이동 · 확대</td></tr>
-</table>
+</table></section>
+<section><h3>글자와 계층</h3><table>
+<tr><th>Ctrl+B · I · U</th><td>굵게 · 기울임 · 밑줄</td></tr>
+<tr><th>+ / −</th><td>계층 올리기 · 내리기</td></tr>
+</table></section>
+<section><h3>복사와 되돌리기</h3><table>
+<tr><th>Ctrl+C · X · V</th><td>복사 · 잘라내기 · 붙여넣기</td></tr>
+<tr><th>Ctrl+Z · Ctrl+Y</th><td>실행 취소 · 다시 실행</td></tr>
+</table></section>
+<section><h3>화면 보기</h3><table>
+<tr><th>Ctrl+F</th><td>찾기 (Enter: 다음)</td></tr>
+<tr><th>F4</th><td>집중 보기: 고른 객체(찾는 중이면 찾은 객체) 주변만 진하게 · Esc로 끄기</td></tr>
+<tr><th>휠</th><td>확대 · 축소</td></tr>
+<tr><th>오른쪽 버튼 끌기</th><td>화면 이동</td></tr>
+<tr><th>?</th><td>이 단축키 표 열기</td></tr>
+</table></section>
+<section><h3>메뉴</h3><table>
+<tr><th>오른쪽 클릭</th><td>빠른 메뉴 (메뉴 키 · Shift+F10)</td></tr>
+</table></section>
+<section><h3>발표 모드</h3><table>
+<tr><th>방향키</th><td>그 방향의 객체로</td></tr>
+<tr><th>Space · Enter · PageDown</th><td>다음 순서</td></tr>
+<tr><th>Backspace · PageUp</th><td>이전 순서</td></tr>
+<tr><th>Home · End</th><td>처음 · 끝</td></tr>
+<tr><th>Esc</th><td>끝내기</td></tr>
+</table></section>
+</div>
 <div class="row"><button id="hClose">닫기</button></div>
 </div>
 </div>
 <style>
 #help{position:fixed;inset:0;background:rgb(0 0 0/.35);display:none;place-items:center;z-index:45;padding:16px}
 #help.on{display:grid}
-#help>div{background:var(--card);border-radius:14px;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px;box-shadow:0 20px 60px rgb(0 0 0/.3)}
+#help>div{background:var(--card);border-radius:14px;width:min(1180px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px;box-shadow:0 20px 60px rgb(0 0 0/.3)}
 #help h2{margin:0 0 10px;font-size:19px}
 #help table{border-collapse:collapse;width:100%;font-size:14px}
 #help th{text-align:left;font-weight:600;padding:7px 12px 7px 0;white-space:nowrap;vertical-align:top}
 #help td{padding:7px 0;color:var(--mute)}
 #help tr+tr{border-top:1px solid var(--line)}
+/* sections flow into as many columns as the window allows (one on a phone, up to three on a wide screen) */
+#help .hcols{column-width:330px;column-gap:32px;column-rule:1px solid var(--line)}
+#help .hcols section{break-inside:avoid;margin:0 0 14px}
+#help .hcols th{width:44%;white-space:normal}
+#help .hcols h3{margin:0 0 4px;font-size:13px;color:var(--acc);font-weight:700;letter-spacing:.02em}
 #help .row{display:flex;justify-content:flex-end;margin-top:12px}
 </style>
 
@@ -714,6 +747,9 @@ let S,selN=new Set(),selE=new Set(),order=[],hist=[],fut=[],view={x:0,y:0,k:1},e
 const sn=v=>snap?Math.round(v/24)*24:Math.round(v);
 const size={};
 const ser=()=>JSON.stringify(S);
+/* floating settings live in the board (S.fl), so undo/redo and saving carry them like everything else */
+function normFl(v){const fv=(x,a,b,d=1)=>x!=null&&Number.isFinite(+x)?Math.min(b,Math.max(a,+x)):d;return{gap:fv(v?.gap,.5,2),ten:fv(v?.ten,.25,3),hold:fv(v?.hold,0,3),clu:fv(v?.clu,0,2,0),hub:fv(v?.hub,0,2,0)}}
+function syncFl(){fl=normFl(S.fl);S.fl=fl}
 const get=id=>S.nodes.find(n=>n.id===id);
 function commit(){hist.push(ser());if(hist.length>200)hist.shift();fut=[]}
 function status(t){$('#stat').textContent=t;clearTimeout(status.t);status.t=setTimeout(info,2500)}
@@ -1228,6 +1264,16 @@ function linked2(){
 	for(let i=0;i<ids.length-1;i++){const a=ids[i],b=ids[i+1];if(!S.edges.some(e=>e.a===a&&e.b===b||e.a===b&&e.b===a))return false}
 	return true;
 }
+/* everything joined to these objects by lines (any number of steps), among what is shown */
+function linkedAll(ids){
+	const adj=new Map();S.edges.forEach(e=>{if(HID.has(e.a)||HID.has(e.b))return;(adj.get(e.a)||adj.set(e.a,[]).get(e.a)).push(e.b);(adj.get(e.b)||adj.set(e.b,[]).get(e.b)).push(e.a)});
+	const seen=new Set(ids),q=[...ids];for(let i=0;i<q.length;i++)(adj.get(q[i])||[]).forEach(m=>{if(!seen.has(m)&&get(m)){seen.add(m);q.push(m)}});
+	return[...seen];
+}
+function selLinked(ids,keep){
+	const all=linkedAll(ids);if(keep)all.forEach(id=>selN.add(id));else selN=new Set(all);
+	order=[...selN];selE.clear();render();status(`선으로 이어진 객체 ${all.length}개를 골랐습니다`);
+}
 function connect(){
 	const ids=order.filter(i=>selN.has(i));if(ids.length<2)return;
 	const pairs=[];
@@ -1724,6 +1770,14 @@ stage.addEventListener('pointerdown',e=>{
 		if(add){selE.has(id)?selE.delete(id):selE.add(id)}else{selN.clear();order=[];selE=new Set([id])}
 		render();pd=null;return;
 	}
+	if(nd&&(e.ctrlKey||e.metaKey)&&e.button===0){
+		/* Ctrl+click: pick everything joined by lines (Ctrl+Shift+click adds it to the selection); drag right away to move it all */
+		const id=nd.dataset.id;selLinked([id],e.shiftKey);
+		const mv=new Set(selN);S.nodes.forEach(n=>{if(n.fr&&selN.has(n.id))inFrame(n).forEach(m=>mv.add(m.id))});
+		const orig=[...mv].map(get).filter(n=>n&&!n.pin).map(n=>[n,n.x,n.y]);
+		pd={drag:1,id,was:false,sx:e.clientX,sy:e.clientY,moved:0,orig};
+		return;
+	}
 	if(nd){
 		const id=nd.dataset.id,was=selN.has(id);
 		if(add){
@@ -1978,8 +2032,8 @@ function nudge(k,st){
 	const ms=new Set(selN);S.nodes.forEach(n=>{if(n.fr&&selN.has(n.id))inFrame(n).forEach(m=>ms.add(m.id))});
 	S.nodes.forEach(n=>{if(ms.has(n.id)&&!n.pin){n.x+=dx;n.y+=dy}});changed();
 }
-function undo(){if(sim)simStop();if(!hist.length)return;fut.push(ser());S=JSON.parse(hist.pop());prune();changed()}
-function redo(){if(sim)simStop();if(!fut.length)return;hist.push(ser());S=JSON.parse(fut.pop());prune();changed()}
+function undo(){if(sim)simStop();if(!hist.length)return;fut.push(ser());S=JSON.parse(hist.pop());syncFl();prune();changed()}
+function redo(){if(sim)simStop();if(!fut.length)return;hist.push(ser());S=JSON.parse(fut.pop());syncFl();prune();changed()}
 function prune(){
 	const ns=new Set(S.nodes.map(n=>n.id)),es=new Set(S.edges.map(e=>e.id));
 	selN=new Set([...selN].filter(i=>ns.has(i)));order=order.filter(i=>ns.has(i));selE=new Set([...selE].filter(i=>es.has(i)));
@@ -2280,6 +2334,7 @@ function openCtx(cx,cy,t){
 		if(one)it('내용 고치기',()=>edit(one.id),'Enter');
 		if(one&&!one.fr)it('이어서 새 객체',()=>spawn(one),'Ctrl+Enter');
 		if(sel.length>1)it(linked2()?'선택한 객체 연결 끊기':'선택한 객체 연결',()=>connect(),'Space');
+		if(nf.length)it('이어진 객체 모두 선택',()=>selLinked(nf.map(n=>n.id),false),'Ctrl+클릭');
 		it(foc?'집중 보기 끄기':'이 주변만 보기 (집중 보기)',()=>focToggle(),'F4');
 		hr();
 		it('잘라내기',()=>ctxCopy(true),'Ctrl+X');it('복사',()=>ctxCopy(false),'Ctrl+C');it('붙여넣기',()=>ctxPaste(),'Ctrl+V');it('복제',()=>{const d=clipData();if(d){clipK=0;pasteClip(d)}},'');
@@ -2366,8 +2421,8 @@ $$('[data-al]').forEach(b=>b.addEventListener('click',()=>align(b.dataset.al)));
 $('#cSnap').addEventListener('change',e=>{snap=e.target.checked;save();status(snap?'옮기거나 새로 만드는 객체가 격자에 붙습니다':'격자에 붙이지 않습니다')});
 [['flGap','gap'],['flTen','ten'],['flHold','hold'],['flClu','clu'],['flHub','hub']].forEach(([i,k])=>{
 	const el=$('#'+i);
-	el.addEventListener('input',()=>{fl[k]=+el.value;el.nextElementSibling.textContent=+(+el.value).toFixed(2)+'×';if(sim){sim.W=null;heat(.6)}});
-	el.addEventListener('change',()=>{save()});
+	el.addEventListener('input',()=>{if(!el._c){commit();el._c=1}fl[k]=+el.value;el.nextElementSibling.textContent=+(+el.value).toFixed(2)+'×';if(sim){sim.W=null;heat(.6)}});
+	el.addEventListener('change',()=>{el._c=0;save()});
 });
 on('#bLaySave',()=>laySave());
 on('#bRuleAdd',()=>{commit();S.rules=[...(S.rules||[]),{q:'',c:(S.rules||[]).length%8}].slice(0,10);save();ui();setTimeout(()=>{const ins=$$('#ruleList .rt input');ins[ins.length-1]?.focus()},0)});
@@ -2402,7 +2457,7 @@ $('#layList').addEventListener('dblclick',e=>{
 	inp.addEventListener('keydown',k=>{k.stopPropagation();if(k.key==='Enter')fin(true);else if(k.key==='Escape')fin(false)});
 	inp.addEventListener('blur',()=>fin(true));
 });
-on('#flReset',()=>{fl={gap:1,ten:1,hold:1,clu:0,hub:0};ui();if(sim)heat(.6);save();status('플로팅 설정을 처음 값으로 되돌렸습니다')});
+on('#flReset',()=>{commit();fl=normFl({});S.fl=fl;ui();if(sim)heat(.6);save();status('플로팅 설정을 처음 값으로 되돌렸습니다')});
 $$('[data-lay]').forEach(b=>b.addEventListener('click',()=>{lay=b.dataset.lay;flow=lay==='tree'?'h':'auto';changed();status(lay==='tree'?'새 객체를 오른쪽 트리 모양으로 놓습니다':'새 객체를 사방으로 퍼지게 놓습니다')}));
 on('#bIn',()=>zoomAt(1.2,stage.clientWidth/2,stage.clientHeight/2));
 on('#bOut',()=>zoomAt(1/1.2,stage.clientWidth/2,stage.clientHeight/2));
@@ -2415,6 +2470,7 @@ function clean(o){
 	const ids=new Set(o.nodes.map(n=>n.id));
 	return{nodes:o.nodes.map(n=>({id:n.id,text:n.text,x:+n.x,y:+n.y,lv:clamp(Math.round(+n.lv||0)),...(+n.w>=46&&+n.w<=3000?{w:Math.round(+n.w)}:{}),...(+n.h>=20&&+n.h<=3000?{h:Math.round(+n.h)}:{}),...(typeof n.from==='string'?{from:n.from}:{}),...(hasC(n)?{c:n.c}:{}),...(n.rc&&hasC(n)?{rk:['c']}:{}),...(Array.isArray(n.rk)&&n.rk.length?{rk:n.rk.filter(P=>RPROPS.includes(P))}:{}),...(Array.isArray(n.ro)&&n.ro.length?{ro:n.ro.filter(P=>RPROPS.includes(P))}:{}),...(SHK.has(n.sh)?{sh:n.sh}:{}),...(BSK.has(n.bs)?{bs:n.bs}:{}),...(n.shd===true?{shd:true}:{}),...(n.tb===true?{tb:true}:{}),...(n.ti===true?{ti:true}:{}),...(n.tu===true?{tu:true}:{}),...(n.tst===true?{tst:true}:{}),...(FS[n.fs]?{fs:n.fs}:{}),...(n.ta==='c'||n.ta==='r'?{ta:n.ta}:{}),...(Number.isInteger(n.tc)&&n.tc>=0&&n.tc<8?{tc:n.tc}:{}),...(n.fr===true?{fr:true}:{}),...(typeof n.memo==='string'&&n.memo.trim()?{memo:n.memo.slice(0,5000)}:{}),...(typeof n.url==='string'&&/^https?:\/\/\S+$/i.test(n.url)?{url:n.url.slice(0,500)}:{}),...(typeof n.chk==='boolean'?{chk:n.chk}:{}),...(typeof n.img==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(n.img)?{img:n.img}:{}),...(typeof n.imgd==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(n.imgd)&&n.imgd.length<2e6?{imgd:n.imgd}:{}),...(n.fold===true?{fold:true}:{}),...(n.pin===true?{pin:true}:{}),...(typeof n.grp==='string'&&/^[\w-]{1,40}$/.test(n.grp)?{grp:n.grp}:{})})),
 		edges:o.edges.filter(e=>e&&ids.has(e.a)&&ids.has(e.b)).map(e=>({...(typeof e.label==='string'&&e.label.trim()?{label:e.label.slice(0,120)}:{}),id:typeof e.id==='string'?e.id:nid('e'),a:e.a,b:e.b,style:['solid','dashed','dotted'].includes(e.style)?e.style:'solid',arrow:['none','end','start','both'].includes(e.arrow)?e.arrow:'none',...(e.rt==='curve'||e.rt==='straight'?{rt:e.rt}:{}),...(Number.isInteger(e.lc)&&e.lc>=-1&&e.lc<8?{lc:e.lc}:{}),...(Number.isInteger(e.pa)&&e.pa>=0&&e.pa<8?{pa:e.pa}:{}),...(Number.isInteger(e.pb)&&e.pb>=0&&e.pb<8?{pb:e.pb}:{})})),
+		...(o.fl&&typeof o.fl==='object'?{fl:normFl(o.fl)}:{}),
 		...(Array.isArray(o.rules)?{rules:o.rules.filter(r=>r&&typeof r.q==='string').slice(0,10).map(r=>{const o={q:r.q.slice(0,60)};
 			if(Number.isInteger(r.c)&&r.c>=0&&r.c<8)o.c=r.c;if(Number.isInteger(r.tc)&&r.tc>=0&&r.tc<8)o.tc=r.tc;
 			if(RSH.some(([k])=>k===r.sh))o.sh=r.sh;if(RBS.some(([k])=>k===r.bs))o.bs=r.bs;if(RFS.some(([k])=>k===r.fs))o.fs=r.fs;
@@ -2443,7 +2499,7 @@ on('#bLoad',()=>{
 	if(mode==='txt'){if(!t.trim()){$('#msg').textContent='내용이 비어 있습니다';return}$('#io').classList.remove('on');addLines(t);return}
 	let o=null;try{o=JSON.parse(t)}catch(e){}
 	if(!valid(o)){$('#msg').textContent='올바른 보드 JSON이 아닙니다';return}
-	commit();S=clean(o);selN.clear();selE.clear();order=[];$('#io').classList.remove('on');changed();fit();
+	commit();S=clean(o);syncFl();selN.clear();selE.clear();order=[];$('#io').classList.remove('on');changed();fit();
 });
 
 /* ---------- boards (tabs) ---------- */
@@ -2459,8 +2515,7 @@ function applyState(st){
 	sortBy=['pos','text','lv','made'].includes(st.sortBy)?st.sortBy:'pos';
 	route_=st.route==='straight'?'straight':'curve';
 	flow=['h','v','auto'].includes(st.flow)?st.flow:'h';
-	const fv=(v,a,b,d=1)=>v!=null&&Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):d;
-	fl={gap:fv(st.fl?.gap,.5,2),ten:fv(st.fl?.ten,.25,3),hold:fv(st.fl?.hold,0,3),clu:fv(st.fl?.clu,0,2,0),hub:fv(st.fl?.hub,0,2,0)};
+	fl=normFl(S.fl||st.fl);S.fl=fl;
 }
 function normBoard(b){
 	if(!b||!b.st||!valid(b.st.S))return null;
