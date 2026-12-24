@@ -331,7 +331,11 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 	body.qon #q{display:block;position:fixed;top:58px;left:8px;right:8px;width:auto;margin:0;z-index:35;box-shadow:0 6px 20px rgb(0 0 0/.15)}
 	#panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:48%;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgb(0 0 0/.18);padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 	#pHead{justify-content:space-between;border-radius:16px 16px 0 0}
-	#pHead .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin-left:calc(50% - 20px)}
+	#pHead{cursor:ns-resize;touch-action:none;padding-top:10px;padding-bottom:8px}
+	#pHead .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin-left:calc(50% - 22px)}
+	#pHead:hover .grab,#pHead.drag .grab{background:var(--mute)}
+	#pClose{cursor:pointer;min-width:34px;padding:0 8px;font-size:15px}
+	#panel.sized{max-height:none}
 	#mini{width:110px;height:72px}
 }
 </style>
@@ -344,7 +348,7 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <div id="focBar" hidden role="group" aria-label="집중 보기"><b>집중 보기</b><span id="focWhat"></span><span class="fseg" role="group" aria-label="몇 단계까지"><button data-fd="1" title="바로 이어진 것까지">1단계</button><button data-fd="2" title="두 단계까지">2단계</button><button data-fd="3" title="세 단계까지">3단계</button></span><button id="focOff" title="집중 보기 끄기 (Esc)">끄기</button></div>
 </div>
 <aside id="panel" aria-label="속성">
-<div id="pHead"><span class="grab" aria-hidden="true"></span><button id="pClose" aria-label="속성 닫기">닫기 ✕</button></div>
+<div id="pHead"><span class="grab" aria-hidden="true"></span><button id="pClose" aria-label="속성 닫기" title="닫기">✕</button></div>
 <section id="pObj" hidden>
 <h2 id="pObjT">객체</h2>
 <h3>색<small>Shift+클릭: 하위까지</small></h3>
@@ -2258,6 +2262,22 @@ $('#help').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation
 function setPanel(v){$('#panel').hidden=!v;$('#bPanel').setAttribute('aria-pressed',v);$('#cPanel').checked=v;try{localStorage.setItem('ideaboard.panel',v?'1':'0')}catch(_){}mini()}
 {let pv=null;try{pv=localStorage.getItem('ideaboard.panel')}catch(_){}if(innerWidth>820)setPanel(pv?pv==='1':true);else{$('#panel').hidden=true;$('#bPanel').setAttribute('aria-pressed','false');$('#cPanel').checked=false}}
 on('#pClose',()=>setPanel(false));
+/* bottom sheet (narrow screens): drag the top bar up or down to resize, drag far down to close, double-click to switch half/tall */
+{
+	const P=$('#panel'),H=$('#pHead'),narrow=matchMedia('(max-width:640px)');
+	const room=()=>$('#main').clientHeight,clamp=h=>Math.max(140,Math.min(room()-40,h));
+	const setH=h=>{P.style.height=h+'px';P.classList.add('sized');try{sessionStorage.setItem('ideaboard.sheetH',String(Math.round(h/room()*100)))}catch(_){}};
+	const reset=()=>{P.style.height='';P.classList.remove('sized')};
+	try{const v=+sessionStorage.getItem('ideaboard.sheetH');if(v&&narrow.matches)setH(clamp(room()*v/100))}catch(_){}
+	narrow.addEventListener?.('change',()=>{if(!narrow.matches)reset()});
+	let dr=null;
+	H.addEventListener('pointerdown',e=>{if(!narrow.matches||e.target.closest('button'))return;e.preventDefault();dr={y:e.clientY,h:P.getBoundingClientRect().height,id:e.pointerId};H.classList.add('drag');try{H.setPointerCapture(e.pointerId)}catch(_){}});
+	H.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;const h=dr.h-(e.clientY-dr.y);P.style.height=Math.max(60,Math.min(room()-40,h))+'px';P.classList.add('sized')});
+	const end=e=>{if(!dr||e.pointerId!==dr.id)return;const h=dr.h-(e.clientY-dr.y);H.classList.remove('drag');dr=null;
+		if(h<100){reset();setPanel(false);return}setH(clamp(h))};
+	H.addEventListener('pointerup',end);H.addEventListener('pointercancel',end);
+	H.addEventListener('dblclick',e=>{if(!narrow.matches||e.target.closest('button'))return;const r=room(),cur=P.getBoundingClientRect().height;setH(clamp(cur<r*.66?r*.88:r*.48))});
+}
 $('#q').addEventListener('blur',()=>{if(!$('#q').value)document.body.classList.remove('qon')});
 on('#bPanel',()=>setPanel($('#panel').hidden));
 $('#cPanel').addEventListener('change',e=>setPanel(e.target.checked));
