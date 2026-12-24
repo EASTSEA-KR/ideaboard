@@ -129,12 +129,14 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 <div class="pop"><button class="mb" aria-expanded="false" aria-controls="mView">보기</button>
 <div id="mView" class="menu list" hidden>
 <label class="ck"><input type="checkbox" id="cLv">계층 숫자 보기</label>
+<label class="ck"><input type="checkbox" id="cDeg">연결 많은 객체 크게</label>
 <label class="ck"><input type="checkbox" id="cSnap">격자에 붙이기</label>
 <label class="ck"><input type="checkbox" id="cMini" checked>미니맵</label>
 <label class="ck"><input type="checkbox" id="cPanel" checked>속성 패널</label>
 <hr>
 <button data-cmd="fit">전체 보기</button>
 <button data-cmd="float">플로팅 켜기·끄기</button>
+<button data-cmd="focus">집중 보기 (고른 객체 주변만)<kbd>F4</kbd></button>
 <button data-cmd="present">발표 모드</button>
 <button data-cmd="help">단축키 보기<kbd>?</kbd></button>
 <hr class="site" hidden>
@@ -258,6 +260,17 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 #mini[hidden]{display:none}
 @media(max-width:600px){#mini{width:140px;height:92px}}
 #band{position:absolute;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);pointer-events:none;display:none}
+#focBar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 4px 14px rgb(0 0 0/.12);font-size:13px;white-space:nowrap;max-width:calc(100% - 20px)}
+#focBar[hidden]{display:none}
+#focBar #focWhat{color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+#focBar .fseg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#focBar .fseg button{border:0;border-radius:0;min-height:28px;padding:0 9px;background:transparent}
+#focBar .fseg button+button{border-left:1px solid var(--line)}
+#focBar .fseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#focBar #focOff{min-height:28px;padding:0 10px;border-radius:999px}
+.nd.fd,.elab.fd{opacity:.13}
+#edges path.ln.fd{opacity:.08}
+.nd,.elab,#edges path.ln{transition:opacity .15s}
 #hint{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;color:var(--mute);font-size:18px;text-align:center;padding:20px}
 footer{display:flex;gap:6px 16px;padding:5px 14px;flex:none;align-items:center;border-top:1px solid var(--line);background:var(--card);color:var(--mute);font-size:13px;flex-wrap:wrap}
 footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 5px}
@@ -271,6 +284,22 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 #panel h3{font-size:12.5px;font-weight:600;color:var(--mute);margin:14px 0 6px;display:flex;justify-content:space-between;gap:6px}
 #panel h3 small{font-weight:400;font-size:12px}
 #panel .note{font-size:13px;color:var(--mute);margin:6px 0 0;line-height:1.5}
+#ruleList .rule{border:1px solid var(--line);border-radius:10px;padding:6px;margin:0 0 6px}
+#ruleList .rule .rt{display:flex;gap:4px;margin-bottom:4px}
+#ruleList .rule input{flex:1;min-width:0;font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+#ruleList .rule .rx{flex:none;width:32px;padding:0}
+#ruleList .rule .rn{font-size:11px;color:var(--mute);margin-left:2px;align-self:center;flex:none}
+#ruleList .rule .cap{margin:6px 0 3px}
+#ruleList .rule .rrow{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#ruleList .rule select{width:100%;font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;min-height:30px}
+#ruleList .rule .rtf{display:grid;grid-template-columns:repeat(4,1fr) 1.6fr;gap:4px}
+#ruleList .rule .rtf button{min-height:30px;padding:0}
+#layList .lay{display:flex;gap:4px;margin:0 0 4px}
+#layList .lay .lnm{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;text-align:left;justify-content:flex-start}
+#layList .lay .lnm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#layList .lay .lnm small{margin-left:auto;color:var(--mute);font-size:11px;flex:none}
+#layList .lay .lx{flex:none;width:34px;padding:0}
+#layList .lay input{flex:1;min-width:0;font:inherit;padding:4px 8px;border:1px solid var(--acc);border-radius:8px}
 .g2,.g3,.g4{display:grid;gap:4px;margin-top:4px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 #panel button{padding:0 4px;min-width:0}
@@ -312,6 +341,7 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <div id="band"></div>
 <canvas id="mini" aria-label="미니맵: 눌러서 그 위치로 이동" role="img"></canvas>
 <div id="hint">빈 곳을 더블클릭해 첫 아이디어를 적어 보세요</div>
+<div id="focBar" hidden role="group" aria-label="집중 보기"><b>집중 보기</b><span id="focWhat"></span><span class="fseg" role="group" aria-label="몇 단계까지"><button data-fd="1" title="바로 이어진 것까지">1단계</button><button data-fd="2" title="두 단계까지">2단계</button><button data-fd="3" title="세 단계까지">3단계</button></span><button id="focOff" title="집중 보기 끄기 (Esc)">끄기</button></div>
 </div>
 <aside id="panel" aria-label="속성">
 <div id="pHead"><span class="grab" aria-hidden="true"></span><button id="pClose" aria-label="속성 닫기">닫기 ✕</button></div>
@@ -346,6 +376,7 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <div class="g3"><button data-al="left">좌측</button><button data-al="vc" title="세로 중심선에 맞추기">세로중앙</button><button data-al="right">우측</button></div>
 <div class="g3"><button data-al="top">상단</button><button data-al="hc" title="가로 중심선에 맞추기">가로중앙</button><button data-al="bottom">하단</button></div>
 <div class="g2"><button data-al="dx">가로 간격 같게</button><button data-al="dy">세로 간격 같게</button></div>
+<div class="g3"><button data-al="fx" title="고른 객체들의 자리를 좌우로 뒤집기 (모양은 그대로)">좌우 반전</button><button data-al="fy" title="고른 객체들의 자리를 위아래로 뒤집기 (모양은 그대로)">상하 반전</button><button data-al="fxy" title="좌우와 위아래를 함께 뒤집기 (반 바퀴 돌리기)">상하좌우</button></div>
 <div id="pIn" hidden>
 <h3>이어진 선<small>부모 객체와의 선</small></h3>
 <div class="cap">선 색</div>
@@ -392,11 +423,21 @@ footer kbd{font:600 12px var(--f);color:var(--ink);background:var(--bg);border:1
 <div class="g2"><button data-route="curve" title="부드러운 곡선 (겹침이 적음)">곡선</button><button data-route="straight" title="직선">직선</button></div>
 <h3>Ctrl+Enter로 만들 때 놓는 방향</h3>
 <div class="g2"><button data-lay="tree" title="오른쪽으로 뻗는 트리 모양">트리</button><button data-lay="radial" title="사방으로 퍼지는 방사형">방사형</button></div>
-<h3>플로팅<small><button id="flReset" class="lnk" title="간격·당기는 힘·제자리 유지를 처음 값으로">기본값</button></small></h3>
+<h3>플로팅<small><button id="flReset" class="lnk" title="플로팅 조절을 모두 처음 값으로">기본값</button></small></h3>
 <div class="rng"><label for="flGap" title="객체끼리 떨어지려는 거리. 크게 하면 넓게 퍼지고, 작게 하면 촘촘해집니다">간격</label><input id="flGap" type="range" min="0.5" max="2" step="0.05"><output for="flGap"></output></div>
 <div class="rng"><label for="flTen" title="선이 두 객체를 당기는 힘. 크게 하면 조금만 멀어져도 바로 당겨옵니다">당기는 힘</label><input id="flTen" type="range" min="0.25" max="3" step="0.05"><output for="flTen"></output></div>
 <div class="rng"><label for="flHold" title="플로팅을 켰을 때 자리로 돌아가려는 힘. 0이면 자유롭게 움직입니다">제자리 유지</label><input id="flHold" type="range" min="0" max="3" step="0.05"><output for="flHold"></output></div>
+<div class="rng"><label for="flClu" title="서로 많이 얽힌 무리끼리 뭉치고, 무리 사이는 벌어집니다. 0이면 끔">뭉치기</label><input id="flClu" type="range" min="0" max="2" step="0.05"><output for="flClu"></output></div>
+<div class="rng"><label for="flHub" title="선이 많이 모이는 객체 주변에 여유 공간을 둡니다. 0이면 끔">허브 공간</label><input id="flHub" type="range" min="0" max="2" step="0.05"><output for="flHub"></output></div>
 <p class="note">플로팅 중에 움직이면 바로 반영됩니다. 보드마다 따로 저장됩니다.</p>
+<h3>조건부 서식<small>글자에 따라 자동으로</small></h3>
+<div id="ruleList"></div>
+<button id="bRuleAdd" class="wide" title="글자에 이 낱말이 들어간 객체에 정한 서식을 입힙니다">+ 조건 추가</button>
+<p class="note">글자에 낱말이 들어간 객체에 색·모양·테두리·글자 서식을 입힙니다. 쉼표로 여러 낱말을 적으면 하나만 있어도 맞습니다. 여러 조건이 맞으면 위의 조건이 먼저이고, 객체에서 직접 바꾼 서식은 조건보다 우선합니다.</p>
+<h3>배치 저장<small>객체 위치만</small></h3>
+<div id="layList"></div>
+<button id="bLaySave" class="wide" title="지금 객체들이 놓인 자리를 이름 붙여 저장">지금 배치 저장</button>
+<p class="note">이름을 누르면 그 배치로 돌아가고, 더블클릭하면 이름을 바꿉니다. 플로팅을 켜면 그 직전 배치가 "플로팅 전"으로 자동 저장됩니다.</p>
 <h3>영역</h3>
 <button data-cmd="frame" class="wide" title="구역을 나누는 큰 상자. 제목을 끌면 안의 객체가 함께 움직입니다">영역 만들기</button>
 <p class="note">객체를 고르면 색·모양·글자를, 선을 고르면 선 종류·화살표·관계 이름을 여기서 바꿉니다.</p>
@@ -518,6 +559,7 @@ body.presenting .nd.pc{box-shadow:0 0 0 4px var(--acc),0 10px 30px rgb(0 0 0/.2)
 <tr><th>Ctrl+C · X · V</th><td>복사 · 잘라내기 · 붙여넣기</td></tr>
 <tr><th>Ctrl+Z · Ctrl+Y</th><td>실행 취소 · 다시 실행</td></tr>
 <tr><th>Ctrl+F</th><td>찾기 (Enter: 다음)</td></tr>
+<tr><th>F4</th><td>집중 보기: 고른 객체(찾는 중이면 찾은 객체) 주변만 진하게 · Esc로 끄기</td></tr>
 <tr><th>Ctrl+G · Ctrl+Shift+G</th><td>그룹 묶기 · 풀기</td></tr>
 <tr><th>Ctrl+/</th><td>가지 접기 · 펼치기</td></tr>
 <tr><th>F3</th><td>고정 · 고정 풀기 (끌고 있는 중에도, 플로팅 중에도)</td></tr>
@@ -556,7 +598,9 @@ const SHK=new Set(['rect','pill','ellipse','diamond','hex','note','text']),BSK=n
 const FS={s:[13,18],l:[18,25],xl:[22,30]};
 function txStyle(n){
 	let st='';
-	if(FS[n.fs])st+=`font-size:${FS[n.fs][0]}px;line-height:${FS[n.fs][1]}px;`;
+	/* "연결 많은 객체 크게": 3 lines or more grow the text a step at a time, up to 1.6x (view only) */
+	const z=degz?DEGZ.get(n.id)||1:1,f=FS[n.fs]||[15,21];
+	if(FS[n.fs]||z!==1)st+=`font-size:${(f[0]*z).toFixed(1)}px;line-height:${(f[1]*z).toFixed(1)}px;`;
 	if(n.tb)st+='font-weight:700;';if(n.ti)st+='font-style:italic;';
 	const dec=[n.tu&&'underline',n.tst&&'line-through'].filter(Boolean).join(' ');if(dec)st+=`text-decoration:${dec};`;
 	if(n.ta==='c'||n.ta==='r')st+=`text-align:${n.ta==='c'?'center':'right'};`;
@@ -666,7 +710,7 @@ function firstView(){
 	if(view.k<.8){let a=1e9,b=1e9;S.nodes.forEach(n=>{a=Math.min(a,n.x);b=Math.min(b,n.y)});view.k=.8;view.x=40-a*.8;view.y=40-b*.8;applyView()}
 }
 
-let S,selN=new Set(),selE=new Set(),order=[],hist=[],fut=[],view={x:0,y:0,k:1},editing=null,showLv=false,def={style:'solid',arrow:'none'},lay='tree',snap=false,sortBy='pos',route_='curve',flow='h',fl={gap:1,ten:1,hold:1};
+let S,selN=new Set(),selE=new Set(),order=[],hist=[],fut=[],view={x:0,y:0,k:1},editing=null,showLv=false,def={style:'solid',arrow:'none'},lay='tree',snap=false,sortBy='pos',route_='curve',flow='h',degz=false,DEGZ=new Map(),fl={gap:1,ten:1,hold:1,clu:0,hub:0};
 const sn=v=>snap?Math.round(v/24)*24:Math.round(v);
 const size={};
 const ser=()=>JSON.stringify(S);
@@ -683,6 +727,67 @@ function info(){
 function fixFrom(st=S){
 	const ids=new Set(st.nodes.map(n=>n.id)),ek=new Set(st.edges.map(e=>e.a<e.b?e.a+'|'+e.b:e.b+'|'+e.a));
 	st.nodes.forEach(n=>{if(n.from&&(!ids.has(n.from)||!ek.has(n.from<n.id?n.from+'|'+n.id:n.id+'|'+n.from)))delete n.from});
+}
+/* ---- saved arrangements: positions only, kept with the board ---- */
+/* ---- conditional formatting: objects whose text holds a word take that condition's style;
+   what was changed by hand on an object stays (n.ro), what a condition set is remembered (n.rk) so it can be taken back ---- */
+const RPROPS=['c','sh','bs','fs','tb','ti','tu','tst','tc'];
+const RSH=[['round','둥근 사각형'],['rect','사각형'],['pill','알약'],['ellipse','타원'],['diamond','마름모'],['hex','육각형'],['note','메모지'],['text','글자만']];
+const RBS=[['solid','기본'],['bold','굵게'],['dashed','파선'],['dotted','점선'],['double','이중선'],['none','없음']];
+const RFS=[['s','작게'],['m','보통'],['l','크게'],['xl','제목']];
+const RDEF={sh:'round',bs:'solid',fs:'m'};
+function ruleHit(n,r){const t=(n.text||'').toLowerCase();return(r.q||'').split(',').map(w=>w.trim().toLowerCase()).filter(Boolean).some(w=>t.includes(w))}
+function rSet(n,P,v){if(v===undefined||v===RDEF[P]||v===false)delete n[P];else n[P]=v}
+function applyRules(){
+	const RL=(S.rules||[]).filter(r=>r.q&&r.q.trim());
+	S.nodes.forEach(n=>{
+		if(n.fr)return;
+		if(n.rc){n.rk=[...new Set([...(n.rk||[]),'c'])];delete n.rc}/* older boards */
+		const rk=new Set(n.rk||[]),ro=new Set(n.ro||[]),hits=RL.filter(r=>ruleHit(n,r));
+		RPROPS.forEach(P=>{
+			if(ro.has(P)||(n[P]!==undefined&&!rk.has(P)))return;
+			const r=hits.find(r=>r[P]!==undefined);
+			if(r){rSet(n,P,r[P]);rk.add(P)}else if(rk.has(P)){delete n[P];rk.delete(P)}
+		});
+		if(rk.size)n.rk=[...rk];else delete n.rk;
+	});
+}
+/* called with the values before a change made by hand: those properties leave the conditions' control */
+function unrule(n,before){RPROPS.forEach(P=>{if(before[P]!==n[P]){const rk=new Set(n.rk||[]),ro=new Set(n.ro||[]);rk.delete(P);ro.add(P);if(rk.size)n.rk=[...rk];else delete n.rk;n.ro=[...ro]}})}
+function ruleList(){
+	const box=$('#ruleList');if(!box||box.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
+	const SW=(k,v)=>`<div class="sws"><button class="sw none" data-rp="${k}" data-rv="" title="바꾸지 않음" aria-label="바꾸지 않음" aria-pressed="${v===undefined}"></button>`+PAL.map((p,i)=>`<button class="sw" data-rp="${k}" data-rv="${i}" style="background:${p}" title="${PALN[i]}" aria-label="${PALN[i]}" aria-pressed="${i===v}"></button>`).join('')+'</div>';
+	const SEL=(k,list,v,lab,short)=>`<select data-rp="${k}" aria-label="${lab}"><option value="">${short?lab:lab+': 그대로'}</option>${list.map(([a,b])=>`<option value="${a}"${v===a?' selected':''}>${short?b:lab+': '+b}</option>`).join('')}</select>`;
+	const TF=(k,lab,st,r)=>`<button data-rp="${k}" data-rv="1" aria-pressed="${!!r[k]}" title="${{tb:'굵게',ti:'기울임',tu:'밑줄',tst:'취소선'}[k]}" style="${st}">${lab}</button>`;
+	box.innerHTML=(S.rules||[]).map((r,i)=>{const k=r.q&&r.q.trim()?S.nodes.filter(n=>!n.fr&&ruleHit(n,r)).length:0;return`<div class="rule" data-ri="${i}">
+<div class="rt"><input value="${esc(r.q||'')}" placeholder="글자에 들어간 낱말 (예: DB, 분리)" aria-label="${i+1}번 조건 낱말" maxlength="60"><span class="rn">${k}개</span><button class="rx" title="이 조건 지우기" aria-label="${i+1}번 조건 지우기">✕</button></div>
+<div class="cap">색</div>${SW('c',r.c)}
+<div class="cap">모양 · 테두리</div><div class="rrow">${SEL('sh',RSH,r.sh,'모양')}${SEL('bs',RBS,r.bs,'테두리')}</div>
+<div class="cap">글자</div><div class="rtf">${TF('tb','가','font-weight:700',r)}${TF('ti','가','font-style:italic',r)}${TF('tu','가','text-decoration:underline',r)}${TF('tst','가','text-decoration:line-through',r)}${SEL('fs',RFS,r.fs,'크기',1)}</div>
+<div class="cap">글자색</div>${SW('tc',r.tc)}
+</div>`}).join('');
+}
+function layPos(){const pos={};S.nodes.forEach(n=>pos[n.id]=[Math.round(n.x),Math.round(n.y)]);return pos}
+function laySave(name,auto){
+	if(!S.nodes.length)return;
+	const L=(S.lays||[]).filter(l=>!(auto&&l.auto));
+	if(!auto)commit();
+	const n=L.filter(l=>!l.auto).length+1;
+	L.push({id:nid('l'),name:name||('배치 '+n),at:Date.now(),...(auto?{auto:1}:{}),pos:layPos()});
+	while(L.length>20){const i=L.findIndex(l=>!l.auto);L.splice(i<0?0:i,1)}
+	S.lays=L;if(!auto){save();ui();status(`"${L[L.length-1].name}"(으)로 저장했습니다`)}
+}
+function layApply(id){
+	const l=(S.lays||[]).find(l=>l.id===id);if(!l)return;
+	if(sim)simStop();commit();
+	let k=0;S.nodes.forEach(n=>{const p=l.pos[n.id];if(p){n.x=p[0];n.y=p[1];k++}});
+	changed();status(`"${l.name}" 배치로 돌아갔습니다`+(k<S.nodes.length?` (그 뒤에 만든 ${S.nodes.length-k}개는 그대로)`:''));
+}
+function layList(){
+	const box=$('#layList');if(!box||box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+	const L=S.lays||[],cur=layPos(),same=l=>S.nodes.length&&S.nodes.every(n=>{const p=l.pos[n.id];return p&&p[0]===cur[n.id][0]&&p[1]===cur[n.id][1]});
+	const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+	box.innerHTML=L.map(l=>`<div class="lay" data-lid="${l.id}"><button class="lnm" aria-pressed="${same(l)}" title="이 배치로 돌아가기 (더블클릭: 이름 바꾸기)"><span>${esc(l.name)}</span><small>${hm(l.at)}</small></button><button class="lx" title="이 배치 지우기" aria-label="${esc(l.name)} 지우기">✕</button></div>`).join('');
 }
 function changed(){fixFrom();render();save();if(sim)heat(.25)}
 
@@ -754,6 +859,8 @@ function render(){
 	ST=struct();({H:HID,cnt:FCNT}=hiddenOf(ST));PROG=progress();
 	HID.forEach(id=>selN.delete(id));
 	hitS=new Set(findHits().map(n=>n.id));
+	DEGZ.clear();if(degz){const dg=new Map();S.edges.forEach(e=>{if(e.a!==e.b){dg.set(e.a,(dg.get(e.a)||0)+1);dg.set(e.b,(dg.get(e.b)||0)+1)}});dg.forEach((d,id)=>{if(d>2)DEGZ.set(id,Math.min(1.6,1+(d-2)*.12))})}
+	applyRules();
 	if(!editing){
 		const vis=VIS().sort((a,b)=>(b.fr?1:0)-(a.fr?1:0));
 		layer.innerHTML=vis.map(n=>`<div class="nd${n.fr?' fr':''}${n.pin?' pin':''}${n.chk!==undefined?' hasck':''}${imgSrc(n)?' im':''}${selN.has(n.id)?' sel':''}${hitS.has(n.id)?' hit':''}${SHK.has(n.sh)?' sh-'+n.sh:''}${BSK.has(n.bs)?' bs-'+n.bs:''}${n.shd?' shd':''}${hasC(n)?' col':''}" data-id="${n.id}"${n.memo?` title="${esc(n.memo.slice(0,300))}"`:''} style="left:${n.x}px;top:${n.y}px${hasC(n)?';--nc:'+PAL[n.c]:''}${n.w?`;width:${n.w}px;max-width:none`:''}${n.h?(n.fr?`;height:${n.h}px`:`;min-height:${n.h}px`):''}"${n.w||n.h?' data-sz':''}>${showLv&&!n.fr?`<span class="lv${n.lv>0?' p':n.lv<0?' m':''}">${n.lv}</span>`:''}${POLY.has(n.sh)?'<span class="shw"></span>':''}${imgSrc(n)?`<img class="nimg" src="${esc(imgSrc(n))}" alt="" draggable="false">`:''}<div class="tx${n.chk===true?' done':''}" style="${txStyle(n)}">${esc(n.text)}</div>${n.chk!==undefined?`<span class="ck2${n.chk?' on':''}" data-chk="${n.id}" role="checkbox" aria-checked="${!!n.chk}" title="완료 표시"></span>`:''}${n.memo||n.url?`<span class="ind">${n.memo?'<span class="mi" title="상세 메모가 있습니다">'+MEMOSVG+'</span>':''}${n.url?`<a class="lk" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" title="${esc(n.url)}">${LINKSVG}</a>`:''}</span>`:''}${PROG.get(n.id)?`<span class="prog${PROG.get(n.id)[0]===PROG.get(n.id)[1]?' all':''}">${PROG.get(n.id)[0]}/${PROG.get(n.id)[1]}</span>`:''}${n.pin?'<span class="pinI" title="고정됨">'+PINSVG+'</span>':''}</div>`).join('');
@@ -772,6 +879,34 @@ function clip(b,tx,ty){
 	const t=Math.min(dx?(b.w/2+4)/Math.abs(dx):1e9,dy?(b.h/2+4)/Math.abs(dy):1e9);
 	return[b.cx+dx*t,b.cy+dy*t];
 }
+/* ---- focus view: only what is within N links of the chosen objects stays solid ----
+   chosen = the found objects while a search is typed (showcase), otherwise the selection */
+let foc=null;
+function focSet(){
+	if(!foc)return null;
+	const q=$('#q').value.trim(),fromQ=q&&hitS.size;
+	const c=new Set(fromQ?hitS:selN);if(!fromQ)S.edges.forEach(e=>{if(selE.has(e.id)){c.add(e.a);c.add(e.b)}});
+	foc.src=fromQ?'q':c.size?'sel':'';foc.n=c.size;
+	if(!c.size)return null;
+	const adj=new Map();S.edges.forEach(e=>{(adj.get(e.a)||adj.set(e.a,[]).get(e.a)).push(e.b);(adj.get(e.b)||adj.set(e.b,[]).get(e.b)).push(e.a)});
+	const keep=new Set(c);let fr=[...c];
+	for(let d=0;d<foc.d&&fr.length;d++){const nx=[];fr.forEach(id=>(adj.get(id)||[]).forEach(m=>{if(!keep.has(m)){keep.add(m);nx.push(m)}}));fr=nx}
+	/* an area stays solid when something inside it does */
+	S.nodes.forEach(n=>{if(n.fr&&!keep.has(n.id)&&inFrame(n).some(m=>keep.has(m.id)))keep.add(n.id)});
+	return keep;
+}
+function focApply(){
+	const keep=focSet(),EM=new Map(S.edges.map(e=>[e.id,e]));
+	layer.querySelectorAll('.nd').forEach(el=>el.classList.toggle('fd',!!keep&&!keep.has(el.dataset.id)));
+	svg.querySelectorAll('path.hit').forEach(h=>{const e=EM.get(h.dataset.e),dim=!!keep&&!!e&&!(keep.has(e.a)&&keep.has(e.b));h.previousElementSibling?.classList.toggle('fd',dim)});
+	$$('#labs .elab').forEach(el=>{const e=EM.get(el.dataset.e);el.classList.toggle('fd',!!keep&&!!e&&!(keep.has(e.a)&&keep.has(e.b)))});
+	const bar=$('#focBar');bar.hidden=!foc;
+	if(foc){
+		$('#focWhat').textContent=foc.src==='q'?`찾은 ${foc.n}개 주변`:foc.src==='sel'?`고른 ${foc.n}개 주변`:'객체를 고르거나 찾으면 그 주변만 진하게 보여 줍니다';
+		$$('[data-fd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fd===foc.d));
+	}
+}
+function focToggle(on=!foc){foc=on?{d:foc?.d||1}:null;status(foc?'집중 보기: 고른 객체와 이어진 것만 진하게 보입니다 (Esc로 끄기)':'집중 보기를 껐습니다');drawEdges()}
 function drawEdges(fast){
 	const B={};S.nodes.forEach(n=>{if(!HID.has(n.id))B[n.id]=box(n)});
 	/* 8 connection points: side centres and corners (0 right, 1 bottom-right, 2 bottom, ... 7 top-right) */
@@ -868,7 +1003,7 @@ function drawEdges(fast){
 	/* dashed box around every group that is selected */
 	const gs=new Map();S.nodes.forEach(n=>{if(n.grp&&B[n.id]){if(!gs.has(n.grp))gs.set(n.grp,[]);gs.get(n.grp).push(n)}});
 	gs.forEach(list=>{if(!list.some(n=>selN.has(n.id)))return;let a=1e9,b=1e9,c=-1e9,d=-1e9;list.forEach(n=>{const o=B[n.id];a=Math.min(a,o.x);b=Math.min(b,o.y);c=Math.max(c,o.x+o.w);d=Math.max(d,o.y+o.h)});hh+=`<div class="gbox" style="left:${a-10}px;top:${b-10}px;width:${c-a+20}px;height:${d-b+20}px"><span>그룹</span></div>`});
-	$('#hands').innerHTML=hh;
+	$('#hands').innerHTML=hh;queueMicrotask(focApply);
 	const NM=new Map(S.nodes.map(n=>[n.id,n]));
 	lastMid.clear();
 	let lb='';
@@ -887,6 +1022,7 @@ function drawEdges(fast){
 	}).join('');
 }
 function ui(){
+	layList();ruleList();
 	const nN=selN.size,nE=selE.size;
 	$('#bDel').disabled=!(nN||nE);
 	$('#bAnc').disabled=!S.edges.some(e=>selE.has(e.id)&&(e.pa>=0||e.pb>=0));$('#bLink').disabled=nN<2;$('#bUp').disabled=$('#bDn').disabled=!nN;
@@ -898,9 +1034,9 @@ function ui(){
 	$$('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===same('style')));
 	$$('[data-arrow]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.arrow===same('arrow')));
 	{const lk=e=>Number.isInteger(e.lc)?String(e.lc):'auto',lv=tg.length&&tg.every(e=>lk(e)===lk(tg[0]))?lk(tg[0]):null;$$('[data-elc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.elc===lv))}
-	$('#cLv').checked=showLv;
+	$('#cLv').checked=showLv;$('#cDeg').checked=degz;
 	$$('[data-lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lay===lay));
-	[['flGap','gap'],['flTen','ten'],['flHold','hold']].forEach(([i,k])=>{const el=$('#'+i);if(document.activeElement!==el)el.value=fl[k];el.nextElementSibling.textContent=+(+fl[k]).toFixed(2)+'×'});
+	[['flGap','gap'],['flTen','ten'],['flHold','hold'],['flClu','clu'],['flHub','hub']].forEach(([i,k])=>{const el=$('#'+i);if(document.activeElement!==el)el.value=fl[k];el.nextElementSibling.textContent=+(+fl[k]).toFixed(2)+'×'});
 	$('#cSnap').checked=snap;
 	{const ns=[...selN].map(i=>get(i)).filter(Boolean),one=f=>ns.length&&ns.every(n=>n[f]===ns[0][f])?ns[0][f]:null,dis=!ns.length;
 	$('#pObj').hidden=!nN;$('#pEdge').hidden=!(nE&&!nN);$('#pBoard').hidden=!!(nN||nE);
@@ -1366,6 +1502,19 @@ function align(k){
 		const h=k==='dx',s=B.sort((p,q)=>h?p[1].cx-q[1].cx:p[1].cy-q[1].cy);
 		const tot=s.reduce((a,[,o])=>a+(h?o.w:o.h),0),gap=Math.max(16,((h?x2-x1:y2-y1)-tot)/(s.length-1));
 		let v=h?x1:y1;s.forEach(([n,o])=>{if(h)n.x=Math.round(v);else n.y=Math.round(v);v+=(h?o.w:o.h)+gap});
+	}else if(k[0]==='f'){
+		/* mirror the positions (not the objects) inside the selection's bounding box */
+		const fx=k!=='fy',fy=k!=='fx';
+		/* an area carries what sits inside it, as when dragging; pinned objects stay put */
+		const mv=new Set(selN);ns.forEach(n=>{if(n.fr)inFrame(n).forEach(m=>mv.add(m.id))});
+		const F=[...mv].map(get).filter(n=>n&&!n.pin).map(n=>[n,box(n)]);
+		if(F.length<2){status('고정되지 않은 객체가 2개 이상 있어야 뒤집을 수 있습니다');return}
+		const X1=Math.min(...F.map(([,o])=>o.x)),X2=Math.max(...F.map(([,o])=>o.x+o.w)),Y1=Math.min(...F.map(([,o])=>o.y)),Y2=Math.max(...F.map(([,o])=>o.y+o.h));
+		F.forEach(([n,o])=>{if(fx)n.x=Math.round(X1+X2-o.cx-o.w/2);if(fy)n.y=Math.round(Y1+Y2-o.cy-o.h/2)});
+		if(F.length<mv.size)status('고정된 객체는 그 자리에 두었습니다');
+		/* pinned line ends on the moved objects turn with them: 0 right … 4 left … 6 up (clockwise) */
+		const mk=v=>{if(!(v>=0))return v;if(fx)v=(12-v)%8;if(fy)v=(8-v)%8;return v};
+		const fm=new Set(F.map(([n])=>n.id));S.edges.forEach(e=>{if(fm.has(e.a)&&e.pa>=0)e.pa=mk(e.pa);if(fm.has(e.b)&&e.pb>=0)e.pb=mk(e.pb)});
 	}else B.forEach(([n,o])=>{
 		if(k==='left')n.x=x1;else if(k==='right')n.x=x2-o.w;else if(k==='vc')n.x=Math.round(mx-o.w/2);
 		else if(k==='top')n.y=y1;else if(k==='bottom')n.y=y2-o.h;else if(k==='hc')n.y=Math.round(my-o.h/2);
@@ -1384,6 +1533,7 @@ function menu(open){if(open)openMenu($('#bArr'));else closeMenus()}
 /* ---------- floating ---------- */
 let sim=null;const pinned=new Set();
 function simStart(){
+	laySave('플로팅 전',true);
 	commit();
 	sim={a:1,t:0,v:new Map(),all:selN.size<2,mv:new Set(selN),known:new Set(S.nodes.map(n=>n.id)),raf:0};
 	/* each object remembers where it was when floating began and is pulled back there softly,
@@ -1424,13 +1574,16 @@ function relax(ns,steps){
 function tick(){
 	if(!sim)return;sim.raf=0;
 	const ns=VIS().filter(n=>!n.fr),B=new Map(ns.map(n=>[n.id,box(n)])),Fx=new Map(ns.map(n=>[n.id,[0,0]])),a=sim.a;
-	if(!sim.W||sim.t%30===0)sim.W=weights();const W=sim.W;
+	if(!sim.W||sim.t%30===0){sim.W=weights();
+		/* links per object, for "뭉치기" (tight clusters) and "허브 공간" (room around busy objects) */
+		const nb=new Map(ns.map(n=>[n.id,new Set()]));S.edges.forEach(e=>{if(nb.has(e.a)&&nb.has(e.b)&&e.a!==e.b){nb.get(e.a).add(e.b);nb.get(e.b).add(e.a)}});sim.nb=nb}
+	const W=sim.W,NB=sim.nb,deg=id=>NB.get(id)?.size||0;
 	const add=(id,x,y)=>{const f=Fx.get(id);f[0]+=x;f[1]+=y};
 	for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){
 		const A=B.get(ns[i].id),C=B.get(ns[j].id);let dx=C.cx-A.cx,dy=C.cy-A.cy;
 		if(!dx&&!dy){dx=Math.random()-.5;dy=Math.random()-.5}
 		const d2=dx*dx+dy*dy,d=Math.sqrt(d2);
-		if(d<520*fl.gap){const f=Math.min(30,26000*fl.gap*fl.gap/d2);add(ns[i].id,-dx/d*f,-dy/d*f);add(ns[j].id,dx/d*f,dy/d*f)}
+		if(d<520*fl.gap){const hr=fl.hub?Math.min(4,1+fl.hub*.35*(Math.max(0,deg(ns[i].id)-2)+Math.max(0,deg(ns[j].id)-2))):1,f=Math.min(30*hr,26000*fl.gap*fl.gap*hr/d2);add(ns[i].id,-dx/d*f,-dy/d*f);add(ns[j].id,dx/d*f,dy/d*f)}
 		/* like poles of a magnet: a soft push that grows as the edges come closer than MAG px */
 		const gap=Math.max(Math.abs(dx)-(A.w+C.w)/2,Math.abs(dy)-(A.h+C.h)/2);
 		if(gap<MAG*fl.gap){const q=1-Math.max(gap,0)/(MAG*fl.gap),f=MAGK*q*q;add(ns[i].id,-dx/d*f,-dy/d*f);add(ns[j].id,dx/d*f,dy/d*f)}
@@ -1442,7 +1595,13 @@ function tick(){
 	}
 	const seen=new Set(),spring=(x,y)=>{
 		const k=x<y?x+'|'+y:y+'|'+x;if(seen.has(k)||!B.has(x)||!B.has(y)||x===y)return;seen.add(k);
-		const A=B.get(x),C=B.get(y),dx=C.cx-A.cx,dy=C.cy-A.cy,d=Math.hypot(dx,dy)||1,L0=90*fl.gap+(A.w+C.w)*.45,f=(get(x).pin||get(y).pin?.13:.08)*fl.ten*(d-L0);
+		const A=B.get(x),C=B.get(y),dx=C.cx-A.cx,dy=C.cy-A.cy,d=Math.hypot(dx,dy)||1;
+		let L0=90*fl.gap+(A.w+C.w)*.45,kk=1;
+		if(fl.clu&&NB){/* a line inside a tight-knit bunch (many shared neighbours) pulls harder and shorter; a bridge between bunches relaxes */
+			const P=NB.get(x),Q=NB.get(y);if(P&&Q){let cn=0;P.forEach(m=>{if(Q.has(m))cn++});const emb=Math.min(1,cn/Math.max(1,Math.min(P.size,Q.size)-1));
+			L0*=1+fl.clu*(.45*(1-emb)-.3*emb);kk*=Math.max(.3,1+fl.clu*(1.5*emb-.4*(1-emb)))}}
+		if(fl.hub)L0+=fl.hub*14*Math.max(0,Math.max(deg(x),deg(y))-2);
+		const f=(get(x).pin||get(y).pin?.13:.08)*fl.ten*kk*(d-L0);
 		add(x,dx/d*f,dy/d*f);add(y,-dx/d*f,-dy/d*f);
 	};
 	S.edges.forEach(e=>spring(e.a,e.b));ns.forEach(n=>n.from&&spring(n.from,n.id));
@@ -1697,6 +1856,8 @@ addEventListener('keydown',e=>{
 	else if(k==='+'||k==='='){e.preventDefault();level(1)}
 	else if(k==='-'||k==='_'){e.preventDefault();level(-1)}
 	else if(k==='Escape'&&[...$$('.menu')].some(m=>!m.hidden)){$$('.menu').forEach(m=>{m.hidden=true;m.parentElement.querySelector('button').setAttribute('aria-expanded','false')})}
+	else if(k==='Escape'&&foc){focToggle(false)}
+	else if(k==='F4'){e.preventDefault();focToggle()}
 	else if(k==='Escape'){selN.clear();selE.clear();order=[];render()}
 	else if(k.startsWith('Arrow')){e.preventDefault();navDir(k)}
 });
@@ -1768,7 +1929,7 @@ function stepHit(dir){
 $('#q').addEventListener('input',()=>{hitI=-1;render();const n=hitS.size;status($('#q').value.trim()?(n?`${n}개 찾음 · Enter로 차례대로 이동`:'찾는 객체가 없습니다'):'')});
 $('#q').addEventListener('keydown',e=>{
 	if(e.key==='Enter'&&!e.isComposing){e.preventDefault();stepHit(e.shiftKey?-1:1)}
-	else if(e.key==='Escape'){e.preventDefault();$('#q').value='';hitI=-1;render();$('#q').blur();stage.focus()}
+	else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();$('#q').value='';hitI=-1;render();$('#q').blur();stage.focus()}
 });
 
 /* ---------- minimap ---------- */
@@ -1829,6 +1990,7 @@ const on=(s,f)=>$(s).addEventListener('click',f);
 on('#bUndo',undo);on('#bRedo',redo);on('#bLink',connect);on('#bDel',del);
 on('#bUp',()=>level(1));on('#bDn',()=>level(-1));
 $('#cLv').addEventListener('change',e=>{showLv=e.target.checked;changed()});
+$('#cDeg').addEventListener('change',e=>{degz=e.target.checked;changed();status(degz?'선이 많이 모인 객체일수록 글자를 크게 보여 줍니다 (보기만 바뀝니다)':'객체 크기를 원래대로 보여 줍니다')});
 $$('[data-style]').forEach(b=>b.addEventListener('click',()=>setEdge('style',b.dataset.style)));
 /* 객체 하나를 고르면, 부모 객체와 이어진 선의 모양을 객체 패널에서 바로 바꿔요 */
 $$('[data-ist]').forEach(b=>b.addEventListener('click',()=>{const e=inEdge();if(!e)return;commit();e.style=b.dataset.ist;def.style=b.dataset.ist;changed()}));
@@ -1845,7 +2007,7 @@ const CMD={
 	png:()=>saveImage('png'),svg:()=>saveImage('svg'),
 	undo:()=>undo(),redo:()=>redo(),link:()=>connect(),del:()=>del(),fit:()=>fit(),
 	all:()=>{const v=VIS().filter(n=>!n.fr);selN=new Set(v.map(n=>n.id));order=v.map(n=>n.id);selE.clear();render()},
-	find:()=>{const go=()=>{document.body.classList.add('qon');$('#q').focus();$('#q').select()};go();setTimeout(go,0)},float:()=>$('#bFloat').click(),help:()=>openHelp(),
+	find:()=>{const go=()=>{document.body.classList.add('qon');$('#q').focus();$('#q').select()};go();setTimeout(go,0)},float:()=>$('#bFloat').click(),focus:()=>focToggle(),help:()=>openHelp(),
 	guide:()=>addBoard('시작하기',guideSt()),example:()=>addBoard('예시: 신제품 기획',sampleSt())
 };
 function inFrame(f){const o=box(f);return S.nodes.filter(n=>n!==f&&!n.fr&&!HID.has(n.id)&&(()=>{const b=box(n);return b.cx>o.x&&b.cx<o.x+o.w&&b.cy>o.y&&b.cy<o.y+o.h})())}
@@ -2051,7 +2213,7 @@ for(const id of['#elIn','#bnIn'])$(id).addEventListener('keydown',e=>{e.stopProp
 document.addEventListener('click',e=>{if(!editing&&!labEdit&&e.target.closest('header button,#panel button,.menu button'))stage.focus({preventScroll:true})});
 function paintSel(c,deep){
 	if(!selN.size)return;commit();
-	const set=n=>{if(c<0)delete n.c;else n.c=c};
+	const set=n=>{const bf={c:n.c};if(c<0)delete n.c;else n.c=c;unrule(n,{...Object.fromEntries(RPROPS.map(P=>[P,n[P]])),c:bf.c})};
 	const seen=new Set(),walk=n=>{if(seen.has(n.id))return;seen.add(n.id);set(n);if(deep)S.nodes.filter(m=>m.from===n.id).forEach(walk)};
 	S.nodes.filter(n=>selN.has(n.id)).forEach(walk);
 	changed();if(deep)status(`하위까지 ${seen.size}개 객체에 칠했습니다`);
@@ -2068,14 +2230,14 @@ on('#bBranch',()=>{
 	const seen=new Set(roots.map(r=>r.id));
 	roots.forEach(r=>{
 		const kids=sortList([...new Set(adj.get(r.id))].filter(i=>!seen.has(i)).map(get),r);kids.forEach(k=>seen.add(k.id));
-		kids.forEach((k,i)=>{k.c=i%PAL.length;const q=[k];for(let j=0;j<q.length;j++)adj.get(q[j].id).forEach(m=>{if(!seen.has(m)){seen.add(m);const n=get(m);n.c=k.c;q.push(n)}})});
+		const bc=n=>{const b=n.c;return()=>unrule(n,{...Object.fromEntries(RPROPS.map(P=>[P,n[P]])),c:b})};kids.forEach((k,i)=>{const u=bc(k);k.c=i%PAL.length;u();const q=[k];for(let j=0;j<q.length;j++)adj.get(q[j].id).forEach(m=>{if(!seen.has(m)){seen.add(m);const n=get(m),u2=bc(n);n.c=k.c;u2();q.push(n)}})});
 	});
 	changed();status(one?`'${one.text.split('\n')[0]}'에서 뻗은 가지마다 색을 나눴습니다`:'묶음마다 가지별로 색을 나눴습니다');
 });
 on('#bAnc',()=>{commit();S.edges.forEach(e=>{if(selE.has(e.id)){delete e.pa;delete e.pb}});changed()});
 on('#bFloat',()=>sim?simStop():simStart());
 document.addEventListener('pointerdown',e=>{$$('.menu').forEach(m=>{if(!m.hidden&&!m.parentElement.contains(e.target)){m.hidden=true;m.parentElement.querySelector('button').setAttribute('aria-expanded','false')}})},true);
-function setSty(fn){if(!selN.size)return;commit();S.nodes.forEach(n=>{if(selN.has(n.id))fn(n)});changed()}
+function setSty(fn){if(!selN.size)return;commit();S.nodes.forEach(n=>{if(selN.has(n.id)){const bf={};RPROPS.forEach(P=>bf[P]=n[P]);fn(n);unrule(n,bf)}});changed()}
 const selNodes=()=>S.nodes.filter(n=>selN.has(n.id));
 /* F3 pins or unpins the selection; works while dragging or floating, where there is no other way to stop an object */
 document.addEventListener('keydown',e=>{
@@ -2118,6 +2280,7 @@ function openCtx(cx,cy,t){
 		if(one)it('내용 고치기',()=>edit(one.id),'Enter');
 		if(one&&!one.fr)it('이어서 새 객체',()=>spawn(one),'Ctrl+Enter');
 		if(sel.length>1)it(linked2()?'선택한 객체 연결 끊기':'선택한 객체 연결',()=>connect(),'Space');
+		it(foc?'집중 보기 끄기':'이 주변만 보기 (집중 보기)',()=>focToggle(),'F4');
 		hr();
 		it('잘라내기',()=>ctxCopy(true),'Ctrl+X');it('복사',()=>ctxCopy(false),'Ctrl+C');it('붙여넣기',()=>ctxPaste(),'Ctrl+V');it('복제',()=>{const d=clipData();if(d){clipK=0;pasteClip(d)}},'');
 		if(nf.length){hr();E.push({sw:1})}
@@ -2201,12 +2364,45 @@ $$('[data-route]').forEach(b=>b.addEventListener('click',()=>{route_=b.dataset.r
 $$('[data-sort]').forEach(b=>b.addEventListener('click',()=>{sortBy=b.dataset.sort;ui();save()}));
 $$('[data-al]').forEach(b=>b.addEventListener('click',()=>align(b.dataset.al)));
 $('#cSnap').addEventListener('change',e=>{snap=e.target.checked;save();status(snap?'옮기거나 새로 만드는 객체가 격자에 붙습니다':'격자에 붙이지 않습니다')});
-[['flGap','gap'],['flTen','ten'],['flHold','hold']].forEach(([i,k])=>{
+[['flGap','gap'],['flTen','ten'],['flHold','hold'],['flClu','clu'],['flHub','hub']].forEach(([i,k])=>{
 	const el=$('#'+i);
 	el.addEventListener('input',()=>{fl[k]=+el.value;el.nextElementSibling.textContent=+(+el.value).toFixed(2)+'×';if(sim){sim.W=null;heat(.6)}});
 	el.addEventListener('change',()=>{save()});
 });
-on('#flReset',()=>{fl={gap:1,ten:1,hold:1};ui();if(sim)heat(.6);save();status('플로팅 설정을 처음 값으로 되돌렸습니다')});
+on('#bLaySave',()=>laySave());
+on('#bRuleAdd',()=>{commit();S.rules=[...(S.rules||[]),{q:'',c:(S.rules||[]).length%8}].slice(0,10);save();ui();setTimeout(()=>{const ins=$$('#ruleList .rt input');ins[ins.length-1]?.focus()},0)});
+$('#ruleList').addEventListener('click',e=>{
+	const row=e.target.closest('.rule');if(!row)return;const i=+row.dataset.ri,r=S.rules?.[i];if(!r)return;
+	if(e.target.closest('.rx')){commit();S.rules.splice(i,1);changed();return}
+	const b=e.target.closest('button[data-rp]');if(!b)return;const P=b.dataset.rp;commit();
+	if(P==='c'||P==='tc'){if(b.dataset.rv==='')delete r[P];else r[P]=+b.dataset.rv}
+	else{if(r[P])delete r[P];else r[P]=true}
+	changed();
+});
+$('#ruleList').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur()}});
+$('#ruleList').addEventListener('change',e=>{
+	const row=e.target.closest('.rule');if(!row)return;const r=S.rules?.[+row.dataset.ri];if(!r)return;commit();
+	if(e.target.tagName==='INPUT')r.q=e.target.value.slice(0,60);
+	else if(e.target.tagName==='SELECT'){const P=e.target.dataset.rp;if(e.target.value==='')delete r[P];else r[P]=e.target.value}
+	e.target.blur();changed();
+});
+on('#focOff',()=>focToggle(false));
+for(const t of['pointerdown','dblclick','contextmenu'])$('#focBar').addEventListener(t,e=>e.stopPropagation());
+$$('[data-fd]').forEach(b=>b.addEventListener('click',()=>{if(foc){foc.d=+b.dataset.fd;focApply()}}));
+$('#layList').addEventListener('click',e=>{
+	const row=e.target.closest('.lay');if(!row||e.target.tagName==='INPUT')return;const id=row.dataset.lid;
+	if(e.target.closest('.lx')){commit();S.lays=(S.lays||[]).filter(l=>l.id!==id);save();ui();status('배치를 지웠습니다');return}
+	if(e.detail>1)return;clearTimeout(layApply.t);layApply.t=setTimeout(()=>layApply(id),230);
+});
+$('#layList').addEventListener('dblclick',e=>{
+	const row=e.target.closest('.lay');if(!row||!e.target.closest('.lnm'))return;clearTimeout(layApply.t);
+	const l=(S.lays||[]).find(l=>l.id===row.dataset.lid);if(!l)return;
+	const inp=document.createElement('input');inp.value=l.name;inp.maxLength=40;inp.setAttribute('aria-label','배치 이름');row.querySelector('.lnm').replaceWith(inp);inp.focus();inp.select();
+	let done=false;const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==l.name){commit();l.name=v;delete l.auto;save()}inp.blur();ui()};
+	inp.addEventListener('keydown',k=>{k.stopPropagation();if(k.key==='Enter')fin(true);else if(k.key==='Escape')fin(false)});
+	inp.addEventListener('blur',()=>fin(true));
+});
+on('#flReset',()=>{fl={gap:1,ten:1,hold:1,clu:0,hub:0};ui();if(sim)heat(.6);save();status('플로팅 설정을 처음 값으로 되돌렸습니다')});
 $$('[data-lay]').forEach(b=>b.addEventListener('click',()=>{lay=b.dataset.lay;flow=lay==='tree'?'h':'auto';changed();status(lay==='tree'?'새 객체를 오른쪽 트리 모양으로 놓습니다':'새 객체를 사방으로 퍼지게 놓습니다')}));
 on('#bIn',()=>zoomAt(1.2,stage.clientWidth/2,stage.clientHeight/2));
 on('#bOut',()=>zoomAt(1/1.2,stage.clientWidth/2,stage.clientHeight/2));
@@ -2217,8 +2413,13 @@ let mode='json';
 function valid(o){return o&&Array.isArray(o.nodes)&&Array.isArray(o.edges)&&o.nodes.every(n=>n&&typeof n.id==='string'&&typeof n.text==='string'&&isFinite(n.x)&&isFinite(n.y))}
 function clean(o){
 	const ids=new Set(o.nodes.map(n=>n.id));
-	return{nodes:o.nodes.map(n=>({id:n.id,text:n.text,x:+n.x,y:+n.y,lv:clamp(Math.round(+n.lv||0)),...(+n.w>=46&&+n.w<=3000?{w:Math.round(+n.w)}:{}),...(+n.h>=20&&+n.h<=3000?{h:Math.round(+n.h)}:{}),...(typeof n.from==='string'?{from:n.from}:{}),...(hasC(n)?{c:n.c}:{}),...(SHK.has(n.sh)?{sh:n.sh}:{}),...(BSK.has(n.bs)?{bs:n.bs}:{}),...(n.shd===true?{shd:true}:{}),...(n.tb===true?{tb:true}:{}),...(n.ti===true?{ti:true}:{}),...(n.tu===true?{tu:true}:{}),...(n.tst===true?{tst:true}:{}),...(FS[n.fs]?{fs:n.fs}:{}),...(n.ta==='c'||n.ta==='r'?{ta:n.ta}:{}),...(Number.isInteger(n.tc)&&n.tc>=0&&n.tc<8?{tc:n.tc}:{}),...(n.fr===true?{fr:true}:{}),...(typeof n.memo==='string'&&n.memo.trim()?{memo:n.memo.slice(0,5000)}:{}),...(typeof n.url==='string'&&/^https?:\/\/\S+$/i.test(n.url)?{url:n.url.slice(0,500)}:{}),...(typeof n.chk==='boolean'?{chk:n.chk}:{}),...(typeof n.img==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(n.img)?{img:n.img}:{}),...(typeof n.imgd==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(n.imgd)&&n.imgd.length<2e6?{imgd:n.imgd}:{}),...(n.fold===true?{fold:true}:{}),...(n.pin===true?{pin:true}:{}),...(typeof n.grp==='string'&&/^[\w-]{1,40}$/.test(n.grp)?{grp:n.grp}:{})})),
-		edges:o.edges.filter(e=>e&&ids.has(e.a)&&ids.has(e.b)).map(e=>({...(typeof e.label==='string'&&e.label.trim()?{label:e.label.slice(0,120)}:{}),id:typeof e.id==='string'?e.id:nid('e'),a:e.a,b:e.b,style:['solid','dashed','dotted'].includes(e.style)?e.style:'solid',arrow:['none','end','start','both'].includes(e.arrow)?e.arrow:'none',...(e.rt==='curve'||e.rt==='straight'?{rt:e.rt}:{}),...(Number.isInteger(e.lc)&&e.lc>=-1&&e.lc<8?{lc:e.lc}:{}),...(Number.isInteger(e.pa)&&e.pa>=0&&e.pa<8?{pa:e.pa}:{}),...(Number.isInteger(e.pb)&&e.pb>=0&&e.pb<8?{pb:e.pb}:{})}))};
+	return{nodes:o.nodes.map(n=>({id:n.id,text:n.text,x:+n.x,y:+n.y,lv:clamp(Math.round(+n.lv||0)),...(+n.w>=46&&+n.w<=3000?{w:Math.round(+n.w)}:{}),...(+n.h>=20&&+n.h<=3000?{h:Math.round(+n.h)}:{}),...(typeof n.from==='string'?{from:n.from}:{}),...(hasC(n)?{c:n.c}:{}),...(n.rc&&hasC(n)?{rk:['c']}:{}),...(Array.isArray(n.rk)&&n.rk.length?{rk:n.rk.filter(P=>RPROPS.includes(P))}:{}),...(Array.isArray(n.ro)&&n.ro.length?{ro:n.ro.filter(P=>RPROPS.includes(P))}:{}),...(SHK.has(n.sh)?{sh:n.sh}:{}),...(BSK.has(n.bs)?{bs:n.bs}:{}),...(n.shd===true?{shd:true}:{}),...(n.tb===true?{tb:true}:{}),...(n.ti===true?{ti:true}:{}),...(n.tu===true?{tu:true}:{}),...(n.tst===true?{tst:true}:{}),...(FS[n.fs]?{fs:n.fs}:{}),...(n.ta==='c'||n.ta==='r'?{ta:n.ta}:{}),...(Number.isInteger(n.tc)&&n.tc>=0&&n.tc<8?{tc:n.tc}:{}),...(n.fr===true?{fr:true}:{}),...(typeof n.memo==='string'&&n.memo.trim()?{memo:n.memo.slice(0,5000)}:{}),...(typeof n.url==='string'&&/^https?:\/\/\S+$/i.test(n.url)?{url:n.url.slice(0,500)}:{}),...(typeof n.chk==='boolean'?{chk:n.chk}:{}),...(typeof n.img==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(n.img)?{img:n.img}:{}),...(typeof n.imgd==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(n.imgd)&&n.imgd.length<2e6?{imgd:n.imgd}:{}),...(n.fold===true?{fold:true}:{}),...(n.pin===true?{pin:true}:{}),...(typeof n.grp==='string'&&/^[\w-]{1,40}$/.test(n.grp)?{grp:n.grp}:{})})),
+		edges:o.edges.filter(e=>e&&ids.has(e.a)&&ids.has(e.b)).map(e=>({...(typeof e.label==='string'&&e.label.trim()?{label:e.label.slice(0,120)}:{}),id:typeof e.id==='string'?e.id:nid('e'),a:e.a,b:e.b,style:['solid','dashed','dotted'].includes(e.style)?e.style:'solid',arrow:['none','end','start','both'].includes(e.arrow)?e.arrow:'none',...(e.rt==='curve'||e.rt==='straight'?{rt:e.rt}:{}),...(Number.isInteger(e.lc)&&e.lc>=-1&&e.lc<8?{lc:e.lc}:{}),...(Number.isInteger(e.pa)&&e.pa>=0&&e.pa<8?{pa:e.pa}:{}),...(Number.isInteger(e.pb)&&e.pb>=0&&e.pb<8?{pb:e.pb}:{})})),
+		...(Array.isArray(o.rules)?{rules:o.rules.filter(r=>r&&typeof r.q==='string').slice(0,10).map(r=>{const o={q:r.q.slice(0,60)};
+			if(Number.isInteger(r.c)&&r.c>=0&&r.c<8)o.c=r.c;if(Number.isInteger(r.tc)&&r.tc>=0&&r.tc<8)o.tc=r.tc;
+			if(RSH.some(([k])=>k===r.sh))o.sh=r.sh;if(RBS.some(([k])=>k===r.bs))o.bs=r.bs;if(RFS.some(([k])=>k===r.fs))o.fs=r.fs;
+			['tb','ti','tu','tst'].forEach(k=>{if(r[k])o[k]=true});return o})}:{}),
+		...(Array.isArray(o.lays)?{lays:o.lays.filter(l=>l&&l.pos&&typeof l.pos==='object').slice(-20).map(l=>{const pos={};for(const k in l.pos){const v=l.pos[k];if(ids.has(k)&&Array.isArray(v)&&Number.isFinite(+v[0])&&Number.isFinite(+v[1]))pos[k]=[Math.round(+v[0]),Math.round(+v[1])]}return{id:typeof l.id==='string'?l.id.slice(0,40):nid('l'),name:String(l.name||'배치').slice(0,40),at:+l.at||Date.now(),...(l.auto?{auto:1}:{}),pos}})}:{})};
 }
 function fillIO(){
 	$('#tJson').setAttribute('aria-pressed',mode==='json');$('#tTxt').setAttribute('aria-pressed',mode==='txt');
@@ -2249,17 +2450,17 @@ on('#bLoad',()=>{
 const BKEY='ideaboard.boards.v2';
 let boards=[],cur=null,deleted=[];
 const bid=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function packState(){return{S,showLv,def,lay,snap,sortBy,route:route_,flow,fl}}
+function packState(){return{S,showLv,def,lay,snap,sortBy,route:route_,flow,fl,degz}}
 const stOf=b=>b===cur?packState():b.st;
 function applyState(st){
-	S=st.S;fixFrom();showLv=st.showLv===undefined?true:!!st.showLv;
+	S=st.S;fixFrom();degz=!!st.degz;showLv=st.showLv===undefined?true:!!st.showLv;
 	def=st.def?{style:st.def.style||'solid',arrow:st.def.arrow||'none',...(Number.isInteger(st.def.lc)&&st.def.lc>=-1&&st.def.lc<8?{lc:st.def.lc}:{})}:{style:'solid',arrow:'none'};
 	lay=st.lay==='radial'?'radial':'tree';snap=st.snap===undefined?true:!!st.snap;
 	sortBy=['pos','text','lv','made'].includes(st.sortBy)?st.sortBy:'pos';
 	route_=st.route==='straight'?'straight':'curve';
 	flow=['h','v','auto'].includes(st.flow)?st.flow:'h';
-	const fv=(v,a,b)=>Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):1;
-	fl={gap:fv(st.fl?.gap,.5,2),ten:fv(st.fl?.ten,.25,3),hold:fv(st.fl?.hold,0,3)};
+	const fv=(v,a,b,d=1)=>v!=null&&Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):d;
+	fl={gap:fv(st.fl?.gap,.5,2),ten:fv(st.fl?.ten,.25,3),hold:fv(st.fl?.hold,0,3),clu:fv(st.fl?.clu,0,2,0),hub:fv(st.fl?.hub,0,2,0)};
 }
 function normBoard(b){
 	if(!b||!b.st||!valid(b.st.S))return null;
