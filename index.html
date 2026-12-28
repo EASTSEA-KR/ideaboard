@@ -225,6 +225,10 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .ah::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card);border:2px solid var(--acc)}
 .ah.sm::after{inset:0}
 .ah:hover::after{inset:4px}
+/* the level number sits exactly on the bottom-left handle: while it shows, the number itself is the handle */
+.rh.lvh::after{display:none}
+#stage:has(.rh.lvh) .nd.sel>.lv{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
+#stage:has(.rh.lvh:hover) .nd.sel>.lv{box-shadow:0 0 0 2px var(--card),0 0 0 6px var(--acc)}
 .ah.on::after{background:var(--acc)}
 .ah.pin::after{background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
 .nd .tx{position:relative;z-index:1}
@@ -1087,7 +1091,7 @@ function drawEdges(fast){
 	if(one)[['a',one.a,one.sa,one.e.pa],['b',one.b,one.sb,one.e.pb]].forEach(([end,bx,cur,pin])=>{for(let k=0;k<8;k++){const[x,y]=AP(bx,k);hh+=`<button class="ah${pin===k?' pin':k===cur?' on':''}" data-ae="${one.e.id}" data-end="${end}" data-k="${k}" style="left:${x}px;top:${y}px" title="${AN[k]}에 붙이기${pin===k?' (고정됨, 다시 누르면 자동)':''}" aria-label="연결 위치 ${AN[k]}"></button>`}});
 	const sn1=selN.size===1&&!selE.size&&!editing&&get([...selN][0]);
 	if(sn1){const b=box(sn1),P=[[b.x+b.w,b.cy],[b.x+b.w,b.y+b.h],[b.cx,b.y+b.h],[b.x,b.y+b.h],[b.x,b.cy],[b.x,b.y],[b.cx,b.y],[b.x+b.w,b.y]],CUR=['ew','nwse','ns','nesw','ew','nwse','ns','nesw'];
-		P.forEach(([x,y],k)=>{hh+=`<button class="ah rh${k===5&&sn1.chk!==undefined?' sm':''}" data-rid="${sn1.id}" data-k="${k}" style="left:${x}px;top:${y}px;cursor:${CUR[k]}-resize" title="끌어서 크기 조절 (Shift: 1px씩) · 더블클릭: 이 지점을 기준으로 내용에 맞추기" aria-label="크기 조절 ${AN[k]}"></button>`})}
+		P.forEach(([x,y],k)=>{hh+=`<button class="ah rh${k===5&&sn1.chk!==undefined?' sm':''}${k===3&&showLv&&!sn1.fr?' lvh':''}" data-rid="${sn1.id}" data-k="${k}" style="left:${x}px;top:${y}px;cursor:${CUR[k]}-resize" title="끌어서 크기 조절 (Shift: 1px씩) · 더블클릭: 이 지점을 기준으로 내용에 맞추기" aria-label="크기 조절 ${AN[k]}"></button>`})}
 	/* fold toggles: '+N' on folded objects, '−' on a selected object that has a branch */
 	S.nodes.forEach(n=>{
 		if(HID.has(n.id)||n.fr)return;const b=B[n.id];if(!b)return;
